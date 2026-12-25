@@ -1,5 +1,5 @@
 // Offline cache. Bump VERSION whenever any file changes, otherwise returning visitors keep the old site.
-const VERSION = 'alatkita-v3';
+const VERSION = 'alatkita-v4';
 // Large engines (video, HEIC, OCR, qpdf, QR reader) are cached the first time a tool uses them.
 const FILES = [
   './',

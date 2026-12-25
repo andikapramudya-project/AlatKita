@@ -27,7 +27,7 @@ function accepts(file, accept) {
 export function dropzone({ accept, multiple, onFiles, label, sub, compact }) {
   const input = h('input', { type: 'file', accept, multiple: !!multiple, class: 'sr', tabindex: '-1' });
   const el = h('div', { class: 'drop' + (compact ? ' compact' : ''), role: 'button', tabindex: '0' },
-    icon(compact ? I.plus : I.upload),
+    compact ? icon(I.plus) : h('span', { class: 'sheets', 'aria-hidden': 'true' }, h('i'), h('i', { html: svg(I.upload) }), h('i')),
     h('strong', null, label || t(multiple ? L.drop : L.dropOne)),
     !compact && h('span', null, sub || t(L.local)),
     input);

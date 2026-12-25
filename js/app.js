@@ -6,7 +6,7 @@ const L = {
   h1: { id: 'Mau mengerjakan apa hari ini?', en: 'What do you need to get done?' },
   lede: { id: '{n} alat gratis untuk pekerjaan sehari-hari. File diproses di perangkatmu, tidak pernah diunggah.', en: '{n} free tools for everyday work. Files are processed on your device and never uploaded.' },
   open: { id: 'Buka file', en: 'Open a file' },
-  search: { id: 'Cari alat, misalnya “kompres foto”', en: 'Search tools, e.g. “compress photo”' },
+  search: { id: 'Cari, misalnya “pas foto”', en: 'Search, e.g. “ID photo”' },
   recent: { id: 'Terakhir dipakai', en: 'Recently used' },
   clearRecent: { id: 'Bersihkan', en: 'Clear' },
   popular: { id: 'Sering dibutuhkan', en: 'Often needed' },
@@ -70,8 +70,8 @@ function star(tool) {
   draw(); return b;
 }
 const list = (tools) => h('ul', { class: 'list' }, tools.map((x) => h('li', null,
-  h('a', { class: 'tool', href: '#/' + x.id, html: svg(x.icon) }, h('b', null, t(x.name)), h('span', null, t(x.desc))), star(x))));
-const tiles = (tools) => h('div', { class: 'tiles' }, tools.map((x) => h('a', { class: 'tile', href: '#/' + x.id, html: svg(x.icon) }, h('span', null, t(x.name)))));
+  h('a', { class: 'tool', href: '#/' + x.id, 'data-g': x.group, html: svg(x.icon) }, h('b', null, t(x.name)), h('span', null, t(x.desc))), star(x))));
+const tiles = (tools) => h('div', { class: 'tiles' }, tools.map((x) => h('a', { class: 'tile', href: '#/' + x.id, 'data-g': x.group, html: svg(x.icon) }, h('span', null, t(x.name)))));
 const inGroup = (g) => TOOLS.filter((x) => x.group === g);
 
 function searchBox(cls, onInput, value = '') {
@@ -122,7 +122,7 @@ function index() {
   return h('div', { class: 'index' }, GROUPS.map((g) => {
     const all = inGroup(g.id), top = [...all.filter((x) => POPULAR.includes(x.id)), ...all.filter((x) => !POPULAR.includes(x.id))].slice(0, 5);
     return h('section', null,
-      h('h3', null, h('a', { href: '#/kategori/' + g.id, html: svg(g.icon) }, t(g.name), h('small', null, t(L.n, { n: all.length })))),
+      h('h3', null, h('a', { href: '#/kategori/' + g.id, 'data-g': g.id, html: svg(g.icon) }, h('b', null, t(g.name)), h('small', null, t(L.n, { n: all.length })))),
       h('p', null, top.flatMap((x) => [h('a', { href: '#/' + x.id }, t(x.name)), ', ']), h('a', { href: '#/kategori/' + g.id }, t(L.others))));
   }));
 }
@@ -135,7 +135,7 @@ function renderHome() {
     body.replaceChildren(...[
       fav.length && h('section', { class: 'block' }, h('div', { class: 'block-head' }, h('h2', null, t(L.fav)), fav.length === 8 && h('a', { href: '#/favorit' }, t(L.favT))), tiles(fav)),
       rec.length && h('section', { class: 'block' }, h('div', { class: 'block-head' }, h('h2', null, t(L.recent)), h('button', { class: 'linkbtn', type: 'button', onclick: () => { LS.set(RECENT, '[]'); draw(''); } }, t(L.clearRecent))), tiles(rec)),
-      h('section', { class: 'block' }, h('h2', null, t(L.popular)), tiles(suggested())),
+      h('section', { class: 'block' }, h('h2', null, t(L.popular)), tiles(suggested().filter((x) => !rec.includes(x) && !fav.includes(x)))),
       h('section', { class: 'block' }, h('h2', null, t(L.cats)), index()),
     ].filter(Boolean));
   };
@@ -145,7 +145,7 @@ function renderHome() {
     handoff.files = files;
     const fit = TOOLS.filter((x) => opens(x, files)), top = fit.filter((x) => POPULAR.includes(x.id));
     picked.replaceChildren(h('section', { class: 'picked' }, h('h2', null, t(L.pickedT, { n: files.length, f: files.slice(0, 3).map((f) => f.name).join(', ') })),
-      h('p', null, t(fit.length ? L.pickedS : L.pickedNone)), h('div', { class: 'chips' }, [...top, ...fit.filter((x) => !top.includes(x))].map((x) => h('a', { class: 'chip', href: '#/' + x.id, html: svg(x.icon) }, t(x.name))))));
+      h('p', null, t(fit.length ? L.pickedS : L.pickedNone)), h('div', { class: 'chips' }, [...top, ...fit.filter((x) => !top.includes(x))].map((x) => h('a', { class: 'chip', href: '#/' + x.id, 'data-g': x.group, html: svg(x.icon) }, t(x.name))))));
     picked.scrollIntoView({ behavior: 'smooth', block: 'center' });
   };
   fileIn.addEventListener('change', () => { take(fileIn.files); fileIn.value = ''; });
@@ -202,7 +202,7 @@ async function renderTool(tool) {
     if (navigator.share && matchMedia('(pointer: coarse)').matches) navigator.share(d).catch(() => {}); else { await navigator.clipboard?.writeText(d.url); toast(t(L.copied)); }
   } });
   page(t(tool.name), h('a', { class: 'crumb', href: '#/kategori/' + g.id, html: svg(I.back) }, t(g.name)),
-    h('header', { class: 'tool-head' }, h('div', null, h('h1', null, t(tool.name)), h('p', null, t(tool.desc))), h('div', { class: 'head-acts' }, share, star(tool))),
+    h('header', { class: 'tool-head' }, h('span', { class: 'tool-badge', 'data-g': g.id, html: svg(tool.icon) }), h('div', { class: 'tool-title' }, h('h1', null, t(tool.name)), h('p', null, t(tool.desc))), h('div', { class: 'head-acts' }, share, star(tool))),
     root, h('section', { class: 'more' }, h('div', { class: 'block-head' }, h('h2', null, t(L.more, { g: t(g.name) }))), tiles(near)));
   remember(tool.id, cameFrom === '' || cameFrom === 'cari');
   try {
@@ -228,6 +228,7 @@ function route() {
     const cur = tool ? tool.group : g?.id, tab = TABS.some((x) => x[0] === a) ? a : tool ? null : '';
     $('#rail').querySelectorAll('a').forEach((x) => (x.dataset.k === (cur || (tool ? null : a || 'home')) ? x.setAttribute('aria-current', 'page') : x.removeAttribute('aria-current')));
     $('#tabs').querySelectorAll('a').forEach((x) => (x.dataset.k === tab ? x.setAttribute('aria-current', 'page') : x.removeAttribute('aria-current')));
+    if (tab !== null) $('#tabs').style.setProperty('--i', TABS.findIndex((x) => x[0] === tab));
     $('#topSearch').classList.toggle('off', !a);
     window.scrollTo({ top: 0, behavior: 'instant' });
   };
@@ -242,7 +243,7 @@ function chrome() {
   $('#srcLink').textContent = t(L.src); $('#installLabel').textContent = t(L.install); $('.skip').textContent = t(L.skip);
   $('#credit').textContent = t(L.credit); $('#year').textContent = new Date().getFullYear();
   $('#rail').replaceChildren(h('a', { href: '#/', 'data-k': 'home', html: svg(ICO.home) }, t(L.home)), h('a', { href: '#/favorit', 'data-k': 'favorit', html: svg(ICO.star) }, t(L.fav)), h('hr'),
-    ...GROUPS.map((g) => h('a', { href: '#/kategori/' + g.id, 'data-k': g.id, html: svg(g.icon) }, t(g.name), h('span', null, inGroup(g.id).length))));
+    ...GROUPS.map((g) => h('a', { href: '#/kategori/' + g.id, 'data-k': g.id, 'data-g': g.id, html: svg(g.icon) }, t(g.name), h('span', null, inGroup(g.id).length))));
   $('#tabs').replaceChildren(...TABS.map(([k, i, l]) => h('a', { href: '#/' + k, 'data-k': k, html: svg(i ? ICO[i] : I.search) }, t(l))));
   const s = searchBox('', (q) => { lastQ = q; if (location.hash === '#/cari') { const x = $('#app .search input'); if (x) { x.value = q; x.dispatchEvent(new Event('input')); } } });
   s.input.addEventListener('focus', () => { s.input.value = ''; location.hash = '#/cari'; });
@@ -250,12 +251,16 @@ function chrome() {
 }
 
 $('#langBtn').addEventListener('click', () => { setLang(getLang() === 'id' ? 'en' : 'id'); chrome(); route(); });
-$('#themeBtn').addEventListener('click', () => {
-  const root = document.documentElement;
-  const dark = root.dataset.theme ? root.dataset.theme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
-  root.dataset.theme = dark ? 'light' : 'dark';
-  LS.set('pdfdika.theme', root.dataset.theme);
-});
+const paintTheme = (v) => { document.documentElement.dataset.theme = v; $('meta[name="theme-color"]').content = v === 'dark' ? '#07080C' : '#EEF1F6'; };
+paintTheme(document.documentElement.dataset.theme);
+$('#themeBtn').addEventListener('click', () => { const v = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark'; paintTheme(v); LS.set('pdfdika.theme', v); });
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change', (e) => { if (!LS.get('pdfdika.theme')) paintTheme(e.matches ? 'dark' : 'light'); });
+
+// Sliders draw their own filled track, so tell them how full they are
+const fill = (r) => { const lo = +(r.min || 0), hi = +(r.max || 100); r.style.setProperty('--p', ((r.value - lo) / (hi - lo)) * 100 + '%'); };
+document.addEventListener('input', (e) => { if (e.target.type === 'range') fill(e.target); });
+new MutationObserver((ms) => { for (const m of ms) for (const n of m.addedNodes) if (n.nodeType === 1) { if (n.type === 'range') fill(n); else n.querySelectorAll('input[type="range"]').forEach(fill); } }).observe(app, { childList: true, subtree: true });
+
 document.addEventListener('keydown', (e) => {
   if (e.key === '/' && !/input|textarea|select/i.test(document.activeElement.tagName)) { e.preventDefault(); const s = $('#app .wall input'); if (s) s.focus(); else location.hash = '#/cari'; }
 });
