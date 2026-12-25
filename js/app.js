@@ -1,65 +1,83 @@
-import { h, t, $, svg, I, getLang, setLang, LS, handoff, reportError } from './core.js';
-import { TOOLS, CATS, byId, catOf } from './tools.js';
+import { h, t, $, svg, I, getLang, setLang, LS, handoff, reportError, toast } from './core.js';
+import { TOOLS, CATS, GROUPS, POPULAR, byId, groupOf, find } from './tools.js';
 
 const app = $('#app');
 const L = {
-  h1: { id: 'Semua alat PDF, langsung di browser.', en: 'Every PDF tool, right in your browser.' },
-  lede: { id: 'Gratis, tanpa unggahan, dan tetap bisa dipakai offline.', en: 'Free, no uploads, and it keeps working offline.' },
-  ctaPick: { id: 'Pilih file', en: 'Choose a file' },
-  ctaRead: { id: 'Coba Mode baca', en: 'Try reading mode' },
-  ctaTools: { id: 'Lihat semua alat', en: 'See all tools' },
-  demoK: { id: 'Contoh alat: Mode baca', en: 'Tool example: Reading mode' },
+  h1: { id: 'Mau mengerjakan apa hari ini?', en: 'What do you need to get done?' },
+  lede: { id: '{n} alat gratis untuk pekerjaan sehari-hari. File diproses di perangkatmu, tidak pernah diunggah.', en: '{n} free tools for everyday work. Files are processed on your device and never uploaded.' },
+  open: { id: 'Buka file', en: 'Open a file' },
+  search: { id: 'Cari alat, misalnya “kompres foto”', en: 'Search tools, e.g. “compress photo”' },
+  recent: { id: 'Terakhir dipakai', en: 'Recently used' },
+  clearRecent: { id: 'Bersihkan', en: 'Clear' },
+  popular: { id: 'Sering dibutuhkan', en: 'Often needed' },
+  cats: { id: 'Semua kategori', en: 'All categories' },
+  n: { id: '{n} alat', en: '{n} tools' },
+  others: { id: 'lainnya', en: 'more' },
+  home: { id: 'Beranda', en: 'Home' }, cat: { id: 'Kategori', en: 'Categories' }, find: { id: 'Cari', en: 'Search' }, fav: { id: 'Favorit', en: 'Favourites' },
+  favT: { id: 'Alat favorit', en: 'Favourite tools' },
+  favP: { id: 'Tersimpan di perangkat ini.', en: 'Saved on this device.' },
+  favNone: { id: 'Belum ada favorit. Tekan tanda bintang di samping alat yang sering kamu pakai, lalu alat itu muncul di sini.', en: 'No favourites yet. Press the star next to a tool you use often and it will appear here.' },
+  seeAll: { id: 'Lihat semua kategori', en: 'See all categories' },
+  findT: { id: 'Cari alat', en: 'Search tools' },
+  results: { id: '{n} alat untuk “{q}”', en: '{n} tools for “{q}”' },
+  none: { id: 'Tidak ada alat yang cocok dengan “{q}”. Coba kata yang lebih umum, misalnya “foto”, “gaji”, atau “gabung”.', en: 'No tool matches “{q}”. Try a broader word such as “photo”, “salary” or “merge”.' },
+  star: { id: 'Tambah ke favorit: ', en: 'Add to favourites: ' }, unstar: { id: 'Hapus dari favorit: ', en: 'Remove from favourites: ' },
+  share: { id: 'Bagikan alat ini', en: 'Share this tool' }, copied: { id: 'Tautan tersalin.', en: 'Link copied.' },
+  pickedT: { id: '{n} file siap: {f}', en: '{n} file(s) ready: {f}' },
+  pickedS: { id: 'Pilih alat. File langsung dibuka di sana.', en: 'Pick a tool. Your files open there straight away.' },
+  pickedNone: { id: 'Belum ada alat untuk jenis file ini.', en: 'There is no tool for this file type yet.' },
+  more: { id: 'Alat lain di {g}', en: 'More in {g}' },
   demoT: { id: 'Ubah PDF jadi bacaan yang nyaman di HP', en: 'Turn a PDF into comfortable phone reading' },
   demo1: { id: 'Kolom digabung, kata yang terpotong di akhir baris disambung lagi, header dan nomor halaman dibuang.', en: 'Columns merge, words split across lines are rejoined, headers and page numbers are dropped.' },
   demo2: { id: 'Huruf miring, tebal, judul bab, dan gambar tetap ikut, lengkap dengan daftar isi.', en: 'Italics, bold, chapter headings and images come along, with a table of contents.' },
   demo3: { id: 'Hasilnya satu file HTML yang bisa dibaca tanpa internet, atau EPUB untuk aplikasi e-book.', en: 'You get one HTML file that reads without internet, or an EPUB for e-book apps.' },
   demoTry: { id: 'Coba ganti tema dan ukuran huruf', en: 'Try the theme and text size' },
-  p1: { id: 'Tanpa unggahan', en: 'No uploads' },
-  p2: { id: 'Tanpa akun', en: 'No account' },
-  p3: { id: 'Bisa dipakai offline', en: 'Works offline' },
-  sheetT: { id: 'Taruh PDF atau gambar di sini', en: 'Drop a PDF or images here' },
-  sheetS: { id: 'Lalu pilih alat yang dibutuhkan', en: 'Then pick the tool you need' },
-  pickedT: { id: '{n} file siap. Mau diapakan?', en: '{n} file(s) ready. What would you like to do?' },
-  pickedS: { id: 'Pilih alat. File langsung dibuka di sana.', en: 'Pick a tool. Your files open there straight away.' },
-  search: { id: 'Cari alat, misalnya “gabung”', en: 'Search tools, e.g. “merge”' },
-  all: { id: 'Semua', en: 'All' },
-  soon: { id: 'Segera', en: 'Soon' },
-  none: { id: 'Tidak ada alat yang cocok dengan “{q}”.', en: 'No tool matches “{q}”.' },
-  clear: { id: 'Hapus pencarian', en: 'Clear search' },
-  ready: { id: '{n} alat siap', en: '{n} tools ready' },
-  later: { id: 'hadir di tahap berikutnya', en: 'coming in the next release' },
-  back: { id: 'Semua alat', en: 'All tools' },
-  soonT: { id: 'Alat ini sedang dibuat', en: 'This tool is on the way' },
-  soonP: { id: '{name} masuk tahap berikutnya PDFDika. Sementara itu, coba alat lain yang sudah tersedia.', en: '{name} is part of the next PDFDika release. Meanwhile, try one of the tools that are ready.' },
-  how1: { id: 'File tetap di perangkatmu', en: 'Files stay on your device' },
-  how2: { id: 'Bisa dipakai offline', en: 'Works offline' },
-  how3: { id: 'Gratis, tanpa batas', en: 'Free, no limits' },
-  src: { id: 'Kode sumber', en: 'Source code' },
-  install: { id: 'Pasang', en: 'Install' },
-  skip: { id: 'Lewati ke konten', en: 'Skip to content' },
+  ctaRead: { id: 'Buka Mode baca', en: 'Open reading mode' },
+  src: { id: 'Kode sumber', en: 'Source code' }, by: { id: 'dibuat oleh Andika Pramudya', en: 'made by Andika Pramudya' }, credit: { id: 'AlatKita, dibuat oleh', en: 'AlatKita, made by' },
+  install: { id: 'Pasang', en: 'Install' }, skip: { id: 'Lewati ke konten', en: 'Skip to content' },
+  upd: { id: 'Versi baru sudah siap.', en: 'A new version is ready.' }, reload: { id: 'Muat ulang', en: 'Reload' },
+  title: { id: 'AlatKita: alat sehari-hari dalam satu tempat', en: 'AlatKita: everyday tools in one place' },
+};
+const ICO = {
+  home: '<path d="M4 11l8-7 8 7v8a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 19z"/><path d="M9.5 20.5V14h5v6.5"/>',
+  grid: '<rect x="4" y="4" width="6.5" height="6.5" rx="1.2"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.2"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.2"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.2"/>',
+  star: '<path d="M12 3.8l2.5 5.2 5.7.8-4.1 4 1 5.700L12 16.800l-5.1 2.7 1-5.7-4.1-4 5.7-.8z"/>',
+  share: '<path d="M12 15V4M8 7.500L12 3.500l4 4"/><path d="M5 12v7a1.5 1.5 0 0 0 1.5 1.500h11A1.5 1.5 0 0 0 19 19v-7"/>',
 };
 
-const HOW = {
-  shield: '<path d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6z"/><path d="M9 12l2 2 4-4"/>',
-  offline: '<path d="M12 4v11M7 10l5 5 5-5"/><path d="M5 20h14"/>',
-  free: '<path d="M7 9.5a2.5 2.5 0 1 0 0 5c2.5 0 7.5-5 10-5a2.5 2.5 0 1 1 0 5c-2.5 0-7.5-5-10-5z"/>',
-};
+// ---------- Saved on this device ----------
+const saved = (k) => { try { return (JSON.parse(LS.get(k)) || []).filter(byId); } catch { return []; } };
+const FAV = 'pdfdika.fav', RECENT = 'pdfdika.recent';
+const remember = (id) => LS.set(RECENT, JSON.stringify([id, ...saved(RECENT).filter((x) => x !== id)].slice(0, 8)));
 
-let state = { q: '', cat: 'all' };
+function star(tool) {
+  const b = h('button', { class: 'star', type: 'button', html: svg(ICO.star) });
+  const draw = () => { const on = saved(FAV).includes(tool.id); b.setAttribute('aria-pressed', String(on)); b.setAttribute('aria-label', t(on ? L.unstar : L.star) + t(tool.name)); };
+  b.addEventListener('click', () => { const f = saved(FAV); LS.set(FAV, JSON.stringify(f.includes(tool.id) ? f.filter((x) => x !== tool.id) : [...f, tool.id])); draw(); });
+  draw(); return b;
+}
+const list = (tools) => h('ul', { class: 'list' }, tools.map((x) => h('li', null,
+  h('a', { class: 'tool', href: '#/' + x.id, html: svg(x.icon) }, h('b', null, t(x.name)), h('span', null, t(x.desc))), star(x))));
+const tiles = (tools) => h('div', { class: 'tiles' }, tools.map((x) => h('a', { class: 'tile', href: '#/' + x.id, html: svg(x.icon) }, h('span', null, t(x.name)))));
+const inGroup = (g) => TOOLS.filter((x) => x.group === g);
 
-function toolCard(tool) {
-  const cat = catOf(tool.cat);
-  return h('a', { class: 'tool' + (tool.status === 'soon' ? ' is-soon' : ''), href: '#/' + tool.id, style: `--cat:${cat.color}` },
-    h('span', { class: 'ic', html: svg(tool.icon) }),
-    h('b', null, t(tool.name)),
-    h('span', null, t(tool.desc)),
-    tool.status === 'soon' && h('em', { class: 'soon' }, t(L.soon)));
+function searchBox(cls, onInput, value = '') {
+  const input = h('input', { type: 'search', placeholder: t(L.search), 'aria-label': t(L.findT), value, autocomplete: 'off', enterkeyhint: 'search' });
+  input.addEventListener('input', () => onInput(input.value.trim()));
+  input.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); const r = find(input.value); if (r.length === 1) location.hash = '#/' + r[0].id; else input.blur(); } });
+  return { input, el: h('div', { class: 'search ' + cls, html: svg(I.search) }, input) };
+}
+function results(q) {
+  const r = find(q);
+  return r.length ? h('section', { class: 'block', 'aria-live': 'polite' }, h('h2', null, t(L.results, { n: r.length, q })), list(r.slice(0, 40)))
+    : h('div', { class: 'empty', 'aria-live': 'polite' }, h('p', null, t(L.none, { q })), h('a', { class: 'btn', href: '#/kategori' }, t(L.seeAll)));
 }
 
-function matches(tool, q) {
-  if (!q) return true;
-  const hay = [tool.name.id, tool.name.en, tool.desc.id, tool.desc.en, tool.kw || '', tool.id].join(' ').toLowerCase();
-  return q.toLowerCase().split(/\s+/).every((w) => hay.includes(w));
+/** Does this tool open every one of these files? */
+function opens(tool, files) {
+  if (!tool.accept || (files.length > 1 && !tool.multiple)) return false;
+  const a = tool.accept.split(',').map((s) => s.trim().toLowerCase());
+  return files.every((f) => a.some((x) => (x[0] === '.' ? f.name.toLowerCase().endsWith(x) : x.endsWith('/*') ? f.type.startsWith(x.slice(0, -1)) : f.type === x)));
 }
 
 // A small live preview of the reader so visitors can feel it before choosing a file.
@@ -81,120 +99,126 @@ function demo() {
   const page = h('div', { class: 'mini-page', 'aria-hidden': 'true' }, h('div', { class: 'mini-col' }, ...Array.from({ length: 14 }, () => h('i'))), h('div', { class: 'mini-col' }, ...Array.from({ length: 14 }, () => h('i'))));
   return h('section', { class: 'demo' },
     h('div', { class: 'demo-copy' },
-      h('p', { class: 'kicker' }, t(L.demoK)),
       h('h2', null, t(L.demoT)),
       h('ul', null, h('li', null, t(L.demo1)), h('li', null, t(L.demo2)), h('li', null, t(L.demo3))),
       h('a', { class: 'btn', href: '#/reflow' }, t(L.ctaRead))),
     h('div', { class: 'demo-visual' }, page, h('span', { class: 'demo-arrow', html: svg(I.right) }), h('div', { class: 'demo-phone' }, phone, sw)));
 }
 
-function renderHome() {
-  const dir = h('div');
-  const input = h('input', { type: 'search', placeholder: t(L.search), 'aria-label': t(L.search), value: state.q, autocomplete: 'off' });
-  const chips = h('div', { class: 'chips', role: 'group' });
-  const drawChips = () => chips.replaceChildren(
-    h('button', { class: 'chip', type: 'button', 'aria-pressed': String(state.cat === 'all'), onclick: () => { state.cat = 'all'; drawChips(); drawDir(); } }, t(L.all)),
-    ...CATS.map((c) => h('button', { class: 'chip', type: 'button', 'aria-pressed': String(state.cat === c.id), onclick: () => { state.cat = c.id; drawChips(); drawDir(); } }, h('span', { class: 'cic', html: svg(c.icon) }), t(c.name))));
-  const drawDir = () => {
-    const groups = CATS.filter((c) => state.cat === 'all' || state.cat === c.id).map((c) => {
-      const list = TOOLS.filter((x) => x.cat === c.id && matches(x, state.q))
-        .sort((a, b) => (a.status === 'soon') - (b.status === 'soon'));
-      if (!list.length) return null;
-      const ready = list.filter((x) => x.status === 'ready').length;
-      return h('section', { class: 'group' },
-        h('h2', null, t(c.name), h('small', null, ready ? t(L.ready, { n: ready }) : t(L.later))),
-        h('div', { class: 'grid' }, list.map(toolCard)));
-    }).filter(Boolean);
-    dir.replaceChildren(...(groups.length ? groups : [h('div', { class: 'empty' },
-      h('p', null, t(L.none, { q: state.q })),
-      h('button', { class: 'btn small', type: 'button', onclick: () => { state.q = ''; input.value = ''; state.cat = 'all'; drawChips(); drawDir(); input.focus(); } }, t(L.clear)))]));
-  };
-  input.addEventListener('input', () => { state.q = input.value.trim(); drawDir(); });
-  drawChips(); drawDir();
+function index() {
+  return h('div', { class: 'index' }, GROUPS.map((g) => {
+    const all = inGroup(g.id), top = [...all.filter((x) => POPULAR.includes(x.id)), ...all.filter((x) => !POPULAR.includes(x.id))].slice(0, 5);
+    return h('section', null,
+      h('h3', null, h('a', { href: '#/kategori/' + g.id, html: svg(g.icon) }, t(g.name), h('small', null, t(L.n, { n: all.length })))),
+      h('p', null, top.flatMap((x) => [h('a', { href: '#/' + x.id }, t(x.name)), ', ']), h('a', { href: '#/kategori/' + g.id }, t(L.others))));
+  }));
+}
 
-  // Hero drop target: hold files, then offer the tools that accept them.
-  const picked = h('div', { class: 'picked', hidden: true });
-  const fileIn = h('input', { type: 'file', multiple: true, accept: '.pdf,application/pdf,image/*', class: 'sr', tabindex: '-1' });
-  const sheet = h('div', { class: 'sheet', role: 'button', tabindex: '0', 'aria-label': t(L.sheetT) },
-    h('div', { class: 'sheet-in' }, h('span', { html: svg(I.upload) }), h('strong', null, t(L.sheetT)), h('span', null, t(L.sheetS))),
-    h('div', { class: 'sheet-lines', 'aria-hidden': 'true' }, h('i'), h('i'), h('i')), fileIn);
-  const takeFiles = (files) => {
-    files = [...files].filter((f) => f.type === 'application/pdf' || /\.pdf$/i.test(f.name) || f.type.startsWith('image/'));
-    if (!files.length) return;
+function renderHome() {
+  const body = h('div'), picked = h('div'), fileIn = h('input', { type: 'file', multiple: true, class: 'sr', tabindex: '-1', 'aria-hidden': 'true' });
+  const draw = (q) => {
+    if (q) return body.replaceChildren(results(q));
+    const rec = saved(RECENT).slice(0, 4).map(byId), fav = saved(FAV).slice(0, 8).map(byId);
+    body.replaceChildren(...[
+      fav.length && h('section', { class: 'block' }, h('div', { class: 'block-head' }, h('h2', null, t(L.fav)), fav.length === 8 && h('a', { href: '#/favorit' }, t(L.favT))), tiles(fav)),
+      rec.length && h('section', { class: 'block' }, h('div', { class: 'block-head' }, h('h2', null, t(L.recent)), h('button', { class: 'linkbtn', type: 'button', onclick: () => { LS.set(RECENT, '[]'); draw(''); } }, t(L.clearRecent))), tiles(rec)),
+      h('section', { class: 'block' }, h('h2', null, t(L.popular)), tiles(POPULAR.map(byId))),
+      h('section', { class: 'block' }, h('h2', null, t(L.cats)), index()),
+    ].filter(Boolean));
+  };
+  const s = searchBox('lg', draw);
+  const take = (files) => {
+    files = [...files]; if (!files.length) return;
     handoff.files = files;
-    const allImg = files.every((f) => f.type.startsWith('image/'));
-    const anyImg = files.some((f) => f.type.startsWith('image/'));
-    const fit = TOOLS.filter((x) => x.status === 'ready' && (allImg ? x.id === 'img2pdf' : anyImg ? x.id === 'img2pdf' || x.id === 'merge' : x.id !== 'img2pdf'))
-      .filter((x) => files.length === 1 || x.multiple || x.id === 'merge');
-    picked.hidden = false;
-    picked.replaceChildren(h('h2', null, t(L.pickedT, { n: files.length })), h('p', null, t(L.pickedS)),
-      h('div', { class: 'chips' }, fit.map((x) => h('a', { class: 'chip', href: '#/' + x.id }, h('span', { class: 'cic', html: svg(x.icon) }), t(x.name)))));
+    const fit = TOOLS.filter((x) => opens(x, files)), top = fit.filter((x) => POPULAR.includes(x.id));
+    picked.replaceChildren(h('section', { class: 'picked' }, h('h2', null, t(L.pickedT, { n: files.length, f: files.slice(0, 3).map((f) => f.name).join(', ') })),
+      h('p', null, t(fit.length ? L.pickedS : L.pickedNone)), h('div', { class: 'chips' }, [...top, ...fit.filter((x) => !top.includes(x))].map((x) => h('a', { class: 'chip', href: '#/' + x.id, html: svg(x.icon) }, t(x.name))))));
     picked.scrollIntoView({ behavior: 'smooth', block: 'center' });
   };
-  sheet.addEventListener('click', (e) => { if (e.target !== fileIn) fileIn.click(); });
-  sheet.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); fileIn.click(); } });
-  fileIn.addEventListener('change', () => { takeFiles(fileIn.files); fileIn.value = ''; });
-  sheet.addEventListener('dragover', (e) => { e.preventDefault(); sheet.classList.add('over'); });
-  sheet.addEventListener('dragleave', () => sheet.classList.remove('over'));
-  sheet.addEventListener('drop', (e) => { e.preventDefault(); sheet.classList.remove('over'); takeFiles(e.dataTransfer.files); });
+  fileIn.addEventListener('change', () => { take(fileIn.files); fileIn.value = ''; });
+  const wall = h('section', { class: 'wall' }, h('h1', null, t(L.h1)), h('p', null, t(L.lede, { n: TOOLS.length })),
+    h('div', { class: 'wall-row' }, s.el, h('button', { class: 'btn', type: 'button', onclick: () => fileIn.click() }, h('span', { html: svg(I.upload), style: { width: '20px', display: 'inline-flex' } }), t(L.open)), fileIn));
+  wall.addEventListener('dragover', (e) => { e.preventDefault(); wall.classList.add('over'); });
+  wall.addEventListener('dragleave', () => wall.classList.remove('over'));
+  wall.addEventListener('drop', (e) => { e.preventDefault(); wall.classList.remove('over'); take(e.dataTransfer.files); });
+  draw('');
+  app.replaceChildren(h('div', { class: 'wrap' }, wall, picked, body));
+  document.title = t(L.title);
+}
 
-  app.replaceChildren(h('div', { class: 'wrap' },
-    h('section', { class: 'hero intro' },
-      h('div', null,
-        h('h1', null, t(L.h1)),
-        h('p', { class: 'lede' }, t(L.lede)),
-        h('div', { class: 'cta' }, h('button', { class: 'btn primary', type: 'button', onclick: () => fileIn.click() }, t(L.ctaPick)), h('a', { class: 'btn', href: '#tools', onclick: (e) => { e.preventDefault(); document.getElementById('tools').scrollIntoView({ behavior: 'smooth' }); } }, t(L.ctaTools)))),
-      sheet),
-    picked,
-    h('div', { class: 'dir-head', id: 'tools' }, h('div', { class: 'search' }, h('span', { html: svg(I.search) }), input), chips),
-    dir,
-    demo(),
-    h('ul', { class: 'how' }, [[HOW.shield, L.how1], [HOW.offline, L.how2], [HOW.free, L.how3]].map(([ic, s]) =>
-      h('li', null, h('span', { html: svg(ic) }), t(s))))));
-  document.title = 'PDFDika: ' + t({ id: 'semua alat PDF, langsung di browser', en: 'every PDF tool, right in your browser' });
+const head = (title, sub, ...rest) => h('header', { class: 'page-head' }, h('h1', null, title), sub && h('p', null, sub), ...rest);
+const page = (title, ...kids) => { app.replaceChildren(h('div', { class: 'wrap' }, ...kids)); document.title = `${title} | AlatKita`; };
+
+function renderGroup(g) {
+  const all = inGroup(g.id), title = t(g.name), kids = [head(title, t(g.desc))];
+  if (g.id === 'pdf') {
+    kids.push(h('div', { class: 'jump' }, CATS.map((c) => h('button', { class: 'chip', type: 'button', onclick: () => document.getElementById('s-' + c.id).scrollIntoView({ behavior: 'smooth' }) }, t(c.name)))),
+      ...CATS.map((c) => h('section', { class: 'block', id: 's-' + c.id, style: 'scroll-margin-top:130px' }, h('h2', null, t(c.name)), list(all.filter((x) => x.cat === c.id)))), demo());
+  } else kids.push(h('section', { class: 'block' }, list(all)));
+  page(title, ...kids);
+}
+function renderSearch() {
+  const body = h('div'), draw = (q) => { lastQ = q; body.replaceChildren(q ? results(q) : h('section', { class: 'block' }, h('h2', null, t(L.popular)), tiles(POPULAR.map(byId)))); };
+  const s = searchBox('', draw, lastQ); draw(lastQ);
+  page(t(L.findT), head(t(L.findT), null, s.el), body); s.input.focus({ preventScroll: true });
+}
+let lastQ = '';
+function renderFav() {
+  const f = saved(FAV).map(byId);
+  page(t(L.favT), head(t(L.favT), t(L.favP)), f.length ? h('section', { class: 'block' }, list(f)) : h('div', { class: 'empty' }, h('p', null, t(L.favNone)), h('a', { class: 'btn', href: '#/kategori' }, t(L.seeAll))));
 }
 
 async function renderTool(tool) {
-  const cat = catOf(tool.cat);
-  const root = h('div', { class: 'wrap' });
-  root.append(
-    h('a', { class: 'back crumb', href: '#/' }, h('span', { html: svg(I.back), style: { width: '18px', display: 'inline-flex' } }), t(L.back)),
-    h('header', { class: 'tool-head', style: `--cat:${cat.color}` },
-      h('span', { class: 'ic', html: svg(tool.icon) }),
-      h('div', null, h('h1', null, t(tool.name)), h('p', null, t(tool.desc)))));
-  app.replaceChildren(root);
-  document.title = t(tool.name) + ' · PDFDika';
-  if (tool.status === 'soon') {
-    root.append(h('section', { class: 'result', style: { marginBottom: '48px' } },
-      h('h2', null, t(L.soonT)), h('p', null, t(L.soonP, { name: t(tool.name) })),
-      h('a', { class: 'btn', href: '#/' }, t(L.back))));
-    return;
-  }
+  const g = groupOf(tool.group), root = h('div'), sib = inGroup(tool.group).filter((x) => x !== tool && (!tool.cat || x.cat === tool.cat)), at = Math.max(0, inGroup(tool.group).filter((x) => !tool.cat || x.cat === tool.cat).indexOf(tool));
+  const near = [...sib.slice(at), ...sib.slice(0, at)].slice(0, 6);
+  const share = h('button', { class: 'star', type: 'button', 'aria-label': t(L.share), title: t(L.share), html: svg(ICO.share), onclick: async () => {
+    const d = { title: `${t(tool.name)} | AlatKita`, url: location.href };
+    if (navigator.share && matchMedia('(pointer: coarse)').matches) navigator.share(d).catch(() => {}); else { await navigator.clipboard?.writeText(d.url); toast(t(L.copied)); }
+  } });
+  page(t(tool.name), h('a', { class: 'crumb', href: '#/kategori/' + g.id, html: svg(I.back) }, t(g.name)),
+    h('header', { class: 'tool-head' }, h('div', null, h('h1', null, t(tool.name)), h('p', null, t(tool.desc))), h('div', { class: 'head-acts' }, share, star(tool))),
+    root, h('section', { class: 'more' }, h('div', { class: 'block-head' }, h('h2', null, t(L.more, { g: t(g.name) }))), tiles(near)));
+  remember(tool.id);
   try {
     const mod = await import(`./tools/${tool.module || tool.id}.js`);
     await mod.mount(root, tool);
   } catch (e) { reportError(e); }
 }
 
+const TABS = [['', 'home', L.home], ['kategori', 'grid', L.cat], ['cari', null, L.find], ['favorit', 'star', L.fav]];
 function route() {
-  const id = location.hash.replace(/^#\/?/, '').split(/[?#]/)[0];
-  const tool = id && byId(id);
+  const [a, b] = location.hash.replace(/^#\/?/, '').split(/[?#]/)[0].split('/');
+  const tool = a && byId(a), g = a === 'kategori' && b && groupOf(b);
   const go = () => {
-    if (tool) renderTool(tool); else renderHome();
-    if (id !== 'tools') window.scrollTo({ top: 0 });
-    if (id === 'tools') $('#tools')?.scrollIntoView();
+    document.body.classList.toggle('in-tool', !!tool);
+    if (tool) renderTool(tool);
+    else if (g) renderGroup(g);
+    else if (a === 'kategori') page(t(L.cats), head(t(L.cats), t(L.n, { n: TOOLS.length })), h('section', { class: 'block' }, index()));
+    else if (a === 'cari') renderSearch();
+    else if (a === 'favorit') renderFav();
+    else renderHome();
+    const cur = tool ? tool.group : g?.id, tab = TABS.some((x) => x[0] === a) ? a : tool ? null : '';
+    $('#rail').querySelectorAll('a').forEach((x) => (x.dataset.k === (cur || (tool ? null : a || 'home')) ? x.setAttribute('aria-current', 'page') : x.removeAttribute('aria-current')));
+    $('#tabs').querySelectorAll('a').forEach((x) => (x.dataset.k === tab ? x.setAttribute('aria-current', 'page') : x.removeAttribute('aria-current')));
+    $('#topSearch').classList.toggle('off', !a);
+    window.scrollTo({ top: 0, behavior: 'instant' });
   };
-  if (document.startViewTransition && !matchMedia('(prefers-reduced-motion: reduce)').matches && app.childElementCount) document.startViewTransition(go);
+  // Typing on the search page must not be interrupted by an animation
+  if (a !== 'cari' && document.startViewTransition && !matchMedia('(prefers-reduced-motion: reduce)').matches && app.childElementCount) document.startViewTransition(go).ready.catch(() => {}); // rejects when a newer navigation replaces it
   else go();
 }
 
 function chrome() {
   $('#langLabel').textContent = getLang() === 'id' ? 'EN' : 'ID';
   $('#langBtn').setAttribute('aria-label', getLang() === 'id' ? 'Switch to English' : 'Ganti ke Bahasa Indonesia');
-  $('#srcLink').textContent = t(L.src);
-  $('#installLabel').textContent = t(L.install);
-  $('.skip').textContent = t(L.skip);
-  $('#year').textContent = new Date().getFullYear();
+  $('#srcLink').textContent = t(L.src); $('#installLabel').textContent = t(L.install); $('.skip').textContent = t(L.skip);
+  $('#byline').textContent = t(L.by); $('#credit').textContent = t(L.credit); $('#year').textContent = new Date().getFullYear();
+  $('#rail').replaceChildren(h('a', { href: '#/', 'data-k': 'home', html: svg(ICO.home) }, t(L.home)), h('a', { href: '#/favorit', 'data-k': 'favorit', html: svg(ICO.star) }, t(L.fav)), h('hr'),
+    ...GROUPS.map((g) => h('a', { href: '#/kategori/' + g.id, 'data-k': g.id, html: svg(g.icon) }, t(g.name), h('span', null, inGroup(g.id).length))));
+  $('#tabs').replaceChildren(...TABS.map(([k, i, l]) => h('a', { href: '#/' + k, 'data-k': k, html: svg(i ? ICO[i] : I.search) }, t(l))));
+  const s = searchBox('', (q) => { lastQ = q; if (location.hash === '#/cari') { const x = $('#app .search input'); if (x) { x.value = q; x.dispatchEvent(new Event('input')); } } });
+  s.input.addEventListener('focus', () => { s.input.value = ''; location.hash = '#/cari'; });
+  $('#topSearch').replaceChildren(...s.el.childNodes);
 }
 
 $('#langBtn').addEventListener('click', () => { setLang(getLang() === 'id' ? 'en' : 'id'); chrome(); route(); });
@@ -205,15 +229,20 @@ $('#themeBtn').addEventListener('click', () => {
   LS.set('pdfdika.theme', root.dataset.theme);
 });
 document.addEventListener('keydown', (e) => {
-  if (e.key === '/' && !/input|textarea|select/i.test(document.activeElement.tagName)) {
-    const s = $('.search input'); if (s) { e.preventDefault(); s.focus(); }
-  }
+  if (e.key === '/' && !/input|textarea|select/i.test(document.activeElement.tagName)) { e.preventDefault(); const s = $('#app .wall input'); if (s) s.focus(); else location.hash = '#/cari'; }
 });
 
 let deferred;
 window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); deferred = e; $('#installBtn').hidden = false; });
 $('#installBtn').addEventListener('click', async () => { if (!deferred) return; deferred.prompt(); await deferred.userChoice; deferred = null; $('#installBtn').hidden = true; });
-if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
+
+if ('serviceWorker' in navigator && location.protocol === 'https:') {
+  const had = !!navigator.serviceWorker.controller;
+  navigator.serviceWorker.register('sw.js').catch(() => {});
+  navigator.serviceWorker.addEventListener('controllerchange', () => {
+    if (had && !$('.update')) document.body.append(h('div', { class: 'update', role: 'status' }, h('span', null, t(L.upd)), h('button', { class: 'btn small', type: 'button', onclick: () => location.reload() }, t(L.reload))));
+  });
+}
 
 window.addEventListener('hashchange', route);
 chrome();

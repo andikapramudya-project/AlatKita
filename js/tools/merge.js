@@ -15,7 +15,7 @@ export async function mount(root, tool) {
         pages.forEach((p) => out.addPage(p));
       }
       const data = await out.save();
-      return { files: [{ name: (items.length ? stem(items[0].file.name) : 'pdfdika') + '-gabungan.pdf', data }],
+      return { files: [{ name: (items.length ? stem(items[0].file.name) : 'alatkita') + '-gabungan.pdf', data }],
         summary: t({ id: '{n} file digabung menjadi {p} halaman.', en: '{n} files merged into {p} pages.' }, { n: items.length, p: out.getPageCount() }) };
     },
   });

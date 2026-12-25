@@ -160,7 +160,7 @@ export function hexToRgb(hex) {
 
 /** Replace characters the standard PDF fonts can't encode. */
 export function winAnsiSafe(s) {
-  return s.replace(/[“”]/g, '"').replace(/[‘’]/g, "'").replace(/[–—]/g, '-').replace(/[^\x20-\x7E\xA0-\xFF\n]/g, '?');
+  return s.replace(/[“”]/g, '"').replace(/[‘’]/g, "'").replace(/[–—]/g, '-').replace(/[^\x20-\x7E\xA0-\xFF\n\u2022\u2026\u20AC\u2122]/g, '?');
 }
 
 let toastTimer;

@@ -3,10 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>PDFDika: semua alat PDF, langsung di browser</title>
-<meta name="description" content="Gabung, pisah, putar, tanda tangan, dan ubah PDF langsung di browser. File tidak pernah diunggah ke server.">
-<meta name="theme-color" content="#F3F5FA" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#10131C" media="(prefers-color-scheme: dark)">
+<title>AlatKita: alat sehari-hari dalam satu tempat</title>
+<meta name="description" content="Lebih dari 200 alat gratis untuk PDF, foto, video, surat, keuangan, dan sekolah. File diproses di perangkatmu dan tidak pernah diunggah. Dibuat oleh Andika Pramudya.">
+<meta name="theme-color" content="#FFFFFF" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#18201E" media="(prefers-color-scheme: dark)">
+<meta name="author" content="Andika Pramudya">
 <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icons/apple-180.png">
 <link rel="manifest" href="manifest.webmanifest">
@@ -21,26 +22,33 @@
 <a class="skip" href="#app">Lewati ke konten</a>
 <header class="topbar">
   <div class="topbar-in">
-    <a class="brand" href="#/" aria-label="PDFDika, beranda">
-      <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true"><rect class="bm-bg" width="32" height="32" rx="8"/><path d="M9 6.5h10l5 5V25a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 8 25V8A1.5 1.5 0 0 1 9.5 6.5z" fill="#fff"/><path d="M19 6.5V10a1.5 1.5 0 0 0 1.5 1.5H24z" fill="var(--hi)"/><circle cx="14.6" cy="19.6" r="3.3" fill="none" stroke="#131B3A" stroke-width="2.2"/><path d="M17.9 13v10" stroke="#131B3A" stroke-width="2.2" stroke-linecap="round"/></svg>
-      <span class="brand-name">PDF<b>Dika</b></span>
+    <a class="brand" href="#/" aria-label="AlatKita, beranda">
+      <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" fill="var(--wall)"/><path d="M7.5 25L16 7l8.5 18" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="16" cy="20" r="3.2" fill="#E5A823"/></svg>
+      <span class="brand-name">AlatKita<small id="byline">dibuat oleh Andika Pramudya</small></span>
     </a>
+    <div class="search top-search" id="topSearch"></div>
     <div class="top-actions">
+      <button class="iconbtn install" id="installBtn" type="button" hidden><span id="installLabel">Pasang</span></button>
       <button class="iconbtn" id="langBtn" type="button" aria-label="Ganti bahasa"><span id="langLabel">EN</span></button>
       <button class="iconbtn" id="themeBtn" type="button" aria-label="Ganti tema">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>
       </button>
-      <button class="iconbtn install" id="installBtn" type="button" hidden><span id="installLabel">Pasang</span></button>
     </div>
   </div>
 </header>
-<main id="app" tabindex="-1"></main>
-<footer class="foot">
-  <div class="foot-in">
-    <p>© <span id="year"></span> Andika Pramudya</p>
-    <a id="srcLink" href="https://github.com/andikapramudya-project/PDF-Dika" rel="noopener">Kode sumber</a>
+<div class="frame">
+  <nav class="rail" id="rail" aria-label="Kategori"></nav>
+  <div>
+    <main id="app" tabindex="-1"></main>
+    <footer class="foot wrap">
+      <div class="foot-in">
+        <p>© <span id="year"></span> <span id="credit">AlatKita, dibuat oleh</span> <b>Andika Pramudya</b></p>
+        <a id="srcLink" href="https://github.com/andikapramudya-project/PDF-Dika" rel="noopener">Kode sumber</a>
+      </div>
+    </footer>
   </div>
-</footer>
+</div>
+<nav class="tabs" id="tabs" aria-label="Menu"></nav>
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
 <script type="module" src="js/app.js"></script>
 </body>

@@ -22,7 +22,7 @@ export async function mount(root, tool) {
       args.push('--', '{in}', '{out}');
       const out = (await qpdf()).run(args, ctx.bytes);
       return { files: [{ name: stem(ctx.file.name) + '-terkunci.pdf', data: out }],
-        summary: t({ id: 'PDF dikunci dengan AES-256. Simpan kata sandinya baik-baik: PDFDika tidak menyimpannya dan tidak bisa memulihkannya.', en: 'PDF locked with AES-256. Keep the password safe: PDFDika does not store it and cannot recover it.' }) };
+        summary: t({ id: 'PDF dikunci dengan AES-256. Simpan kata sandinya baik-baik: AlatKita tidak menyimpannya dan tidak bisa memulihkannya.', en: 'PDF locked with AES-256. Keep the password safe: AlatKita does not store it and cannot recover it.' }) };
     },
   });
   singlePdf(ui, tool, (c) => {

@@ -59,7 +59,7 @@ export async function mount(root, tool) {
         const w = img.width * s, hh = img.height * s;
         page.drawImage(img, { x: (W - w) / 2, y: (H - hh) / 2, width: w, height: hh });
       }
-      return { files: [{ name: (items.length === 1 ? stem(items[0].file.name) : 'gambar-pdfdika') + '.pdf', data: await doc.save() }],
+      return { files: [{ name: (items.length === 1 ? stem(items[0].file.name) : 'gambar-alatkita') + '.pdf', data: await doc.save() }],
         summary: t({ id: '{n} gambar menjadi PDF.', en: '{n} images turned into a PDF.' }, { n: items.length }) };
     },
   });
