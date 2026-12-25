@@ -16,7 +16,7 @@ const L = {
 
 function accepts(file, accept) {
   return accept.split(',').some((a) => {
-    a = a.trim().toLowerCase();
+    a = a.trim().toLowerCase(); if (a === '*/*') return true;
     if (a.startsWith('.')) return file.name.toLowerCase().endsWith(a);
     if (a.endsWith('/*')) return file.type.startsWith(a.slice(0, -1));
     return file.type === a;

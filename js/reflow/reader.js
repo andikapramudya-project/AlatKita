@@ -1,5 +1,5 @@
 // Self-contained reading view. buildReaderHTML() returns one HTML file that works offline,
-// with its own CSS and script inline. The same file is shown inside PDFDika as a preview.
+// with its own CSS and script inline. The same file is shown inside AlatKita as a preview.
 
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
@@ -26,8 +26,8 @@ export function blobToDataURL(blob) {
 }
 
 const UI = {
-  id: { toc: 'Daftar isi', smaller: 'Perkecil huruf', bigger: 'Perbesar huruf', settings: 'Pengaturan tampilan', font: 'Huruf', serif: 'Serif', sans: 'Sans', spacing: 'Jarak baris', width: 'Lebar teks', narrow: 'Sempit', medium: 'Sedang', wide: 'Lebar', align: 'Perataan', left: 'Kiri', justify: 'Rata', para: 'Paragraf', gap: 'Berjarak', indent: 'Menjorok', theme: 'Tema', auto: 'Otomatis', light: 'Terang', sepia: 'Sepia', dark: 'Gelap', black: 'Hitam', close: 'Tutup', made: 'Dibuat dengan PDFDika, langsung di perangkatmu.', top: 'Ke awal' },
-  en: { toc: 'Contents', smaller: 'Smaller text', bigger: 'Larger text', settings: 'Display settings', font: 'Font', serif: 'Serif', sans: 'Sans', spacing: 'Line spacing', width: 'Text width', narrow: 'Narrow', medium: 'Medium', wide: 'Wide', align: 'Alignment', left: 'Left', justify: 'Justify', para: 'Paragraphs', gap: 'Spaced', indent: 'Indented', theme: 'Theme', auto: 'Auto', light: 'Light', sepia: 'Sepia', dark: 'Dark', black: 'Black', close: 'Close', made: 'Made with PDFDika, right on your device.', top: 'Back to start' },
+  id: { toc: 'Daftar isi', smaller: 'Perkecil huruf', bigger: 'Perbesar huruf', settings: 'Pengaturan tampilan', font: 'Huruf', serif: 'Serif', sans: 'Sans', spacing: 'Jarak baris', width: 'Lebar teks', narrow: 'Sempit', medium: 'Sedang', wide: 'Lebar', align: 'Perataan', left: 'Kiri', justify: 'Rata', para: 'Paragraf', gap: 'Berjarak', indent: 'Menjorok', theme: 'Tema', auto: 'Otomatis', light: 'Terang', sepia: 'Sepia', dark: 'Gelap', black: 'Hitam', close: 'Tutup', made: 'Dibuat dengan AlatKita, langsung di perangkatmu.', top: 'Ke awal' },
+  en: { toc: 'Contents', smaller: 'Smaller text', bigger: 'Larger text', settings: 'Display settings', font: 'Font', serif: 'Serif', sans: 'Sans', spacing: 'Line spacing', width: 'Text width', narrow: 'Narrow', medium: 'Medium', wide: 'Wide', align: 'Alignment', left: 'Left', justify: 'Justify', para: 'Paragraphs', gap: 'Spaced', indent: 'Indented', theme: 'Theme', auto: 'Auto', light: 'Light', sepia: 'Sepia', dark: 'Dark', black: 'Black', close: 'Close', made: 'Made with AlatKita, right on your device.', top: 'Back to start' },
 };
 
 const CSS = `
@@ -178,7 +178,7 @@ export async function buildReaderHTML(book, { uiLang = 'id', imgSrc }) {
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="generator" content="PDFDika">
+<meta name="generator" content="AlatKita">
 <title>${esc(book.title || 'Buku')}</title>
 <style>${CSS}</style>
 </head>

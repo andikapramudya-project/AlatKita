@@ -56,7 +56,7 @@ export async function mount(root, tool) {
       if (!book.blocks.some((b) => b.type === 'p')) {
         stage.replaceChildren(h('section', { class: 'result' },
           h('h2', null, t({ id: 'Tidak ada teks yang bisa disusun ulang', en: 'No text to reflow' })),
-          h('p', null, t({ id: 'PDF ini sepertinya hasil scan (berisi gambar halaman). PDFDika bisa mengenali teksnya dengan OCR dulu, langsung di perangkatmu.', en: 'This PDF looks like a scan (images of pages). PDFDika can recognise its text with OCR first, right on your device.' })),
+          h('p', null, t({ id: 'PDF ini sepertinya hasil scan (berisi gambar halaman). AlatKita bisa mengenali teksnya dengan OCR dulu, langsung di perangkatmu.', en: 'This PDF looks like a scan (images of pages). AlatKita can recognise its text with OCR first, right on your device.' })),
           h('div', { class: 'acts' },
             h('button', { class: 'btn primary', type: 'button', style: { width: 'auto' }, onclick: () => runOcr('ind+eng') }, t({ id: 'Kenali teks (Indonesia + Inggris)', en: 'Recognise text (Indonesian + English)' })),
             h('button', { class: 'btn', type: 'button', onclick: reset }, t({ id: 'Pilih PDF lain', en: 'Choose another PDF' })))));

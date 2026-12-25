@@ -1,17 +1,57 @@
 {
-  "name": "PDFDika",
-  "short_name": "PDFDika",
-  "description": "Semua alat PDF, langsung di browser. Tanpa unggahan.",
+  "name": "AlatKita",
+  "short_name": "AlatKita",
+  "description": "Lebih dari 200 alat untuk PDF, foto, video, surat, keuangan, dan sekolah. Tanpa unggahan. Dibuat oleh Andika Pramudya.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#F3F5FA",
-  "theme_color": "#131B3A",
+  "background_color": "#F4F6F5",
+  "theme_color": "#113B34",
   "lang": "id",
   "icons": [
-    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
-    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
-    { "src": "icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+    {
+      "src": "icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "icons/maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
   ],
-  "file_handlers": [{ "action": "./", "accept": { "application/pdf": [".pdf"] } }]
+  "file_handlers": [
+    {
+      "action": "./",
+      "accept": {
+        "application/pdf": [
+          ".pdf"
+        ]
+      }
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Cari alat",
+      "url": "./#/cari"
+    },
+    {
+      "name": "Kompres foto",
+      "url": "./#/imgkompres"
+    },
+    {
+      "name": "Gabung PDF",
+      "url": "./#/merge"
+    },
+    {
+      "name": "Buat kode QR",
+      "url": "./#/qrbuat"
+    }
+  ]
 }

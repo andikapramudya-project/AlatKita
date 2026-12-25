@@ -2,39 +2,47 @@
   <img src="icons/icon.svg" width="72" height="72" alt="">
 </p>
 
-<h1 align="center">PDFDika</h1>
+<h1 align="center">AlatKita</h1>
 
 <p align="center">
-  Semua alat PDF, langsung di browser. Gratis, tanpa unggahan, dan tetap bisa dipakai offline.
+  224 alat gratis untuk pekerjaan sehari-hari, langsung di browser.<br>
+  Dibuat oleh <b>Andika Pramudya</b>.
 </p>
 
 <p align="center">
-  <a href="https://andikapramudya-project.github.io/PDF-Dika/"><b>Buka PDFDika</b></a>
+  <a href="https://andikapramudya-project.github.io/PDF-Dika/"><b>Buka AlatKita</b></a>
 </p>
 
 ---
 
 ## Tentang
 
-PDFDika adalah kumpulan alat PDF yang berjalan sepenuhnya di perangkat pengguna. Setiap file diproses di dalam browser dengan JavaScript dan WebAssembly, sehingga dokumen tidak pernah dikirim ke server mana pun.
+AlatKita (sebelumnya PDFDika) adalah kumpulan alat serbaguna: PDF, foto, video, audio, surat, hitungan uang dan pajak, tanggal, teks, sampai bahan siap cetak. Semuanya berjalan di perangkat pengguna. File diproses di dalam browser dengan JavaScript dan WebAssembly, sehingga tidak pernah dikirim ke server mana pun.
 
 Situs ini bisa dipasang sebagai aplikasi (PWA), tersedia dalam Bahasa Indonesia dan Inggris, mendukung mode gelap, dan nyaman dipakai di ponsel maupun desktop.
 
 ## Prinsip
 
 - **Privat.** Tidak ada unggahan, akun, analitik, atau pelacakan. Semua pustaka disimpan di repositori ini, tanpa CDN pihak ketiga.
-- **Offline.** Setelah kunjungan pertama, alat tetap berfungsi tanpa koneksi internet.
+- **Offline.** Setelah kunjungan pertama, sebagian besar alat berfungsi tanpa internet. Mesin besar (video, HEIC, OCR, enkripsi PDF, pembaca QR) ikut tersimpan setelah pertama kali dipakai.
 - **Ringan.** Situs statis tanpa proses build. Mesin besar seperti OCR hanya dimuat saat alatnya dipakai.
 
 ## Alat yang tersedia
 
 | Kategori | Alat |
 | --- | --- |
-| **Atur** | Gabung PDF, Pisah PDF, Atur halaman, Putar, Hapus halaman, Ambil halaman, Balik urutan, Sisipkan halaman kosong, Beberapa halaman per lembar, Potong PDF, Ubah ukuran halaman (A4, F4, Letter, dan lainnya) |
-| **Edit** | Tanda tangan, Watermark, Nomor halaman, Tambah teks, Tambah gambar, Edit properti, Header & footer, Isi formulir, Bookmark |
-| **Konversi** | Mode baca & EPUB, PDF ke Word, PDF ke Excel, PDF ke PowerPoint, Gambar ke PDF, PDF ke gambar, PDF ke teks, Ambil gambar, OCR (Indonesia dan Inggris) |
-| **Optimalkan** | Kompres PDF, PDF hitam putih, Ratakan PDF, Bandingkan PDF |
-| **Keamanan** | Kunci PDF (AES-256), Buka kunci PDF, Sensor PDF, Hapus metadata |
+| **PDF** (51) | Gabung PDF, Pisah PDF, Atur halaman, Putar PDF, Hapus halaman, Ambil halaman, Balik urutan, Sisipkan halaman kosong, Beberapa halaman per lembar, Potong PDF, Ubah ukuran halaman, Tanda tangan PDF, Tambah watermark, Nomor halaman, Tambah teks, Tambah gambar, Edit properti, Header & footer, Isi formulir, Tambah bookmark, Mode baca & EPUB, PDF ke Word, Gambar ke PDF, PDF ke gambar, PDF ke teks, PDF ke Excel, PDF ke PowerPoint, OCR PDF, Ambil gambar, Kompres PDF, PDF hitam putih, Ratakan PDF, Bandingkan PDF, Hapus metadata, Kunci PDF, Buka kunci PDF, Sensor PDF, Buat buklet, Gabung scan bolak-balik, Belah halaman ganda, Hapus halaman kosong, Tambah margin PDF, Cetak poster, Stempel PDF, Lampiran PDF, Hapus komentar, PDF ke gambar panjang, PDF ke Markdown, PDF mode gelap, Perbaiki PDF rusak, Info PDF |
+| **Gambar & QR** (24) | Kompres foto, Ubah ukuran foto, Konversi gambar, Putar & balik foto, Watermark foto, Atur cahaya & warna, Efek foto, Hapus latar polos, Bersihkan tanda tangan, Foto bulat & bentuk, Bingkai tangkapan layar, Hapus lokasi foto, Kolase foto, Foto jadi GIF, Potong foto, Pas foto, Sensor foto, Potong foto grid, Buat meme, Palet warna dari foto, Favicon & ikon situs, Buat kode QR, Baca QR & barcode, Buat barcode |
+| **Audio & video** (25) | Kompres video, Potong video, Ubah bentuk video, Konversi video, Video ke MP3, Suara video, Kecepatan video, Putar video, Teks di video, Filter video, Video ke GIF, Ambil gambar dari video, Gabung video, Foto jadi video, Potong audio, Konversi audio, Tempo & nada audio, Efek audio, Gabung audio, Rekam suara, Rekam layar & kamera, Teleprompter, Geser subtitle, Suara tidur & nada, Metronom |
+| **Surat & dokumen** (18) | Surat lamaran kerja, Buat CV, Invoice & penawaran, Kwitansi, Slip gaji, Surat izin sekolah, Surat izin & cuti kerja, Surat pengunduran diri, Surat kuasa, Surat pernyataan, Surat keterangan kerja, Surat undangan resmi, Perjanjian sewa, Perjanjian utang piutang, Perjanjian jual beli, Surat rekomendasi, Surat pengaduan, Notulen rapat |
+| **Keuangan & kerja** (21) | Simulasi cicilan & KPR, Pajak gaji PPh 21, Hitung THR, Upah lembur, Iuran BPJS, Konversi gaji, Kalkulator zakat, Hitung diskon, Hitung PPN, Harga jual & laba, Titik impas usaha, Bagi tagihan, Bandingkan harga satuan, Biaya listrik, Biaya BBM perjalanan, Bunga deposito, Pertumbuhan investasi, Target tabungan, Dana darurat, Lunasi kartu kredit, Dampak inflasi |
+| **Hitung & sekolah** (15) | Kalkulator ilmiah, Konversi satuan, Grafik fungsi, Hitung persen, Nilai akhir yang dibutuhkan, Hitung IPK, Statistik data, Pecahan, Luas & volume, KPK & FPB, Persamaan kuadrat, Perbandingan senilai, Permutasi & kombinasi, Konversi bilangan, Angka Romawi |
+| **Kesehatan** (9) | BMI & berat ideal, Kebutuhan kalori, Kebutuhan air minum, Jam tidur ideal, Hari perkiraan lahir, Masa subur, Zona detak jantung, Pace lari, Lemak tubuh |
+| **Waktu & tanggal** (10) | Hitung umur, Selisih tanggal, Tambah atau kurangi hari, Weton Jawa, Kalender hijriah, Zona waktu dunia, Hitung jam kerja, Timer & stopwatch, Pomodoro, Hitung mundur acara |
+| **Teks** (18) | Hitung kata & karakter, Ubah huruf besar kecil, Terbilang, Rapikan teks, Cari & ganti, Urutkan & saring baris, Ambil email & nomor, Bandingkan teks, Link WhatsApp, Undian & acak nama, Bagi kelompok, Huruf unik, Bacakan teks, Markdown ke HTML, Daftar ke koma, Ulang teks, Sandi & kode, Teks contoh |
+| **Siap cetak** (9) | Kalender cetak, Kertas bergaris & kotak, Jadwal pelajaran, Pelacak kebiasaan, Sertifikat massal, Label undangan, Kartu nama, Soal matematika anak, Sudoku |
+| **Data & developer** (16) | Excel ke CSV & JSON, Gabung Excel & CSV, Buat ZIP, Buka ZIP, CSV ke JSON, Rapikan JSON, Rapikan XML, Base64, URL encode & decode, Baca JWT, Uji regex, Unix timestamp, UUID & ID acak, Kode warna, Kontras warna, Gradien CSS |
+| **Keamanan** (8) | Buat kata sandi, Cek kekuatan sandi, Sensor data pribadi, Kunci teks rahasia, Baca NIK, Cek nomor kartu & IMEI, Hash & checksum, Kunci file |
 
 ### Sorotan
 
@@ -54,6 +62,10 @@ Situs ini bisa dipasang sebagai aplikasi (PWA), tersedia dalam Bahasa Indonesia 
 | OCR | [Tesseract.js](https://tesseract.projectnaptha.com/) dengan data bahasa `ind` dan `eng` |
 | Enkripsi, dekripsi, dan optimasi struktur | [qpdf](https://qpdf.sourceforge.io/) (WebAssembly) |
 | Arsip ZIP, EPUB, dan DOCX | [JSZip](https://stuk.github.io/jszip/) |
+| Video dan audio | [Mediabunny](https://mediabunny.dev/) dengan WebCodecs, encoder MP3 LAME |
+| Foto HEIC | [heic-to](https://github.com/hoppergee/heic-to) (libheif) |
+| QR dan barcode | [qrcode-generator](https://github.com/kazuhikoarase/qrcode-generator), [jsQR](https://github.com/cozmo/jsQR), [JsBarcode](https://github.com/lindell/JsBarcode) |
+| GIF | [gifenc](https://github.com/mattdesl/gifenc) |
 | Huruf | [Plus Jakarta Sans](https://github.com/tokotype/PlusJakartaSans) |
 
 Antarmuka ditulis dengan HTML, CSS, dan modul JavaScript murni, tanpa framework.
@@ -64,11 +76,13 @@ Antarmuka ditulis dengan HTML, CSS, dan modul JavaScript murni, tanpa framework.
 ├── index.html            Kerangka aplikasi
 ├── css/style.css         Gaya, token warna, tema gelap, dan animasi
 ├── js/
-│   ├── app.js            Beranda, router, dan teks antarmuka (ID/EN)
+│   ├── app.js            Beranda, pencarian, favorit, router, dan teks antarmuka (ID/EN)
 │   ├── core.js           Utilitas bersama dan pemuat pustaka
-│   ├── ui.js             Komponen: area unggah, daftar file, kisi halaman, panel
+│   ├── ui.js             Komponen: area pilih file, daftar file, kisi halaman, panel
+│   ├── kit.js            Formulir, kalkulator, dan alat file sederhana
+│   ├── doc.js            Membuat surat menjadi PDF dan Word
 │   ├── tools.js          Daftar kategori dan alat
-│   ├── tools/            Satu file per alat
+│   ├── tools/            Alat PDF lama satu file per alat, alat lain satu file per topik
 │   └── reflow/           Mesin Mode baca, pembaca HTML, dan ekspor EPUB/DOCX/PDF
 ├── vendor/               Pustaka pihak ketiga (disimpan lokal)
 ├── fonts/  icons/        Huruf dan ikon aplikasi
@@ -90,7 +104,11 @@ Lalu buka <http://localhost:8000>.
 
 Situs dipublikasikan dengan GitHub Pages dari cabang `main` (folder root). Setiap perubahan yang di-push ke `main` akan tayang otomatis.
 
-Saat mengubah file, naikkan nilai `VERSION` di `sw.js` agar pengunjung mendapatkan versi terbaru. Jika menambah file baru, masukkan juga ke daftar `FILES`. Folder `vendor/tesseract` dan `vendor/qpdf` sengaja tidak dimasukkan karena ukurannya besar; keduanya disimpan ke cache saat pertama kali dipakai.
+Saat mengubah file, naikkan nilai `VERSION` di `sw.js` agar pengunjung mendapatkan versi terbaru. Jika menambah file baru, masukkan juga ke daftar `FILES`. Pustaka besar di `vendor/` (tesseract, qpdf, mediabunny, heic, jsqr) sengaja tidak dimasukkan; semuanya disimpan ke cache saat pertama kali dipakai.
+
+## Catatan hitungan
+
+Tarif pajak, BPJS, dan zakat adalah perkiraan dan bisa berubah. Periksa aturan terbaru sebelum dipakai untuk keputusan resmi. Contoh surat perlu dibaca ulang sebelum ditandatangani.
 
 ## Lisensi pihak ketiga
 
@@ -102,6 +120,11 @@ Saat mengubah file, naikkan nilai `VERSION` di `sw.js` agar pengunjung mendapatk
 | Data bahasa Tesseract (tessdata) | Apache-2.0 |
 | qpdf | Apache-2.0 |
 | JSZip | MIT atau GPL-3.0 |
+| Mediabunny | MPL-2.0 |
+| LAME (encoder MP3) | LGPL |
+| heic-to dan libheif | LGPL-3.0 |
+| jsQR | Apache-2.0 |
+| qrcode-generator, JsBarcode, gifenc | MIT |
 | Plus Jakarta Sans | SIL Open Font License 1.1 |
 
 ---
