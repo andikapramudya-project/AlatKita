@@ -358,23 +358,63 @@ hash|hashi|Hash & checksum|Hash & checksum|MD5, SHA-1, dan SHA-256 dari teks ata
 add('aman', 'data', { multiple: true, any: true }, `
 enkripfile|lock|Kunci file|Encrypt files|Kunci file apa pun dengan kata sandi.|Lock any file with a password.|aes enkripsi rahasia`);
 
+add('pdf', 'pdfplus', { cat: 'edit', accept: PDF }, `
+pdfkop|header|Pasang kop surat|Add letterhead|Tempelkan kop surat dari PDF atau gambar ke dokumen.|Put a PDF or image letterhead on a document.|letterhead kop header instansi logo`);
+add('pdf', 'pdfplus', { cat: 'organize', accept: PDF }, `
+pdfgandakan|copy2|Gandakan halaman|Duplicate pages|Salin halaman yang sama beberapa kali.|Repeat pages as many times as you need.|copy duplikat salin perbanyak`);
+add('gambar', 'gambar', { accept: IMGS, multiple: true }, `
+cetakktp|idcard|Cetak KTP & kartu|Print ID cards|Depan dan belakang KTP, SIM, atau kartu dalam satu lembar A4.|Front and back of an ID card on one A4 sheet.|ktp sim fotokopi depan belakang kartu npwp bpjs scan
+fotoutuh|resize|Foto profil tanpa terpotong|Full photo, no crop|Jadikan foto kotak atau tegak dengan latar buram.|Make photos square or tall with a blurred background.|dp whatsapp profil instagram story status blur tanpa crop
+fototanggal|pin|Tanggal & lokasi di foto|Date & place on photo|Beri keterangan waktu dan tempat untuk laporan kegiatan.|Add time and place for activity reports.|timestamp geotag dokumentasi laporan kegiatan lapangan stempel waktu
+fotodpi|ruler|Ubah DPI foto|Change photo DPI|Atur resolusi 300 DPI untuk cetak atau syarat unggah.|Set 300 DPI for print or upload rules.|300 dpi resolusi cetak ukuran cm
+stikerwa|smile|Stiker WhatsApp|WhatsApp stickers|Ubah foto menjadi stiker ukuran 512 × 512.|Turn photos into 512 × 512 stickers.|sticker wa webp telegram`);
+add('dokumen', 'surat', {}, `
+serahterima|sign|Berita acara serah terima|Handover record|Untuk serah terima barang, aset, atau pekerjaan.|For handing over goods, assets or work.|bast berita acara aset inventaris
+tandaterima|receipt|Tanda terima|Delivery receipt|Bukti penyerahan barang atau dokumen.|Proof that goods or documents were received.|bukti terima barang dokumen
+surattugas|brief|Surat tugas|Assignment letter|Tugaskan satu orang atau lebih untuk suatu kegiatan.|Assign one or more people to a task.|dinas penugasan perjalanan
+izinortu|users|Surat izin orang tua|Parental consent|Untuk kegiatan sekolah, kemah, atau lomba anak.|For school trips, camps or contests.|persetujuan wali siswa kemah lomba study tour
+peringatan|chat|Surat peringatan (SP)|Warning letter|SP 1, SP 2, dan SP 3 untuk karyawan.|First, second and final warnings for staff.|sp1 sp2 sp3 teguran karyawan`);
+add('uang', 'catat', {}, `
+catatuang|list|Catatan keuangan|Money tracker|Catat pemasukan dan pengeluaran setiap hari.|Note income and spending every day.|pengeluaran pemasukan kas harian buku kas anggaran budget`);
+add('uang', 'calc', {}, `
+pesangon|umbrella|Hitung pesangon|Severance pay|Perkiraan hak saat PHK, pensiun, atau perusahaan tutup.|Estimate pay after layoff, retirement or closure.|phk pensiun uang penghargaan masa kerja uu 27 2026
+bungaflat|percent|Cek bunga sebenarnya|Real interest rate|Ketahui bunga asli dari pinjaman, paylater, atau kredit motor.|Find the true rate of a loan or pay-later plan.|flat efektif paylater pinjol kredit motor
+pelunasan|target|Percepat lunas pinjaman|Pay a loan off early|Lihat bunga yang dihemat jika bayar lebih.|See the interest saved by paying extra.|pelunasan dipercepat kpr extra payment
+emas|award|Hitung nilai emas|Gold value|Hitung nilai emas dari berat, kadar, dan harga hari ini.|Work out gold value from weight, purity and price.|gold karat perhiasan antam gram
+uangtunai|money|Hitung uang tunai|Cash counter|Jumlahkan uang kas per pecahan.|Add up cash by note and coin.|kas kasir pecahan tutup toko lembar`);
+add('sehat', 'calc', {}, `
+tensi|pulse|Cek tekanan darah|Blood pressure check|Lihat arti angka tensi kamu.|See what your reading means.|tensi hipertensi darah tinggi rendah sistolik diastolik
+kaloribakar|run|Kalori terbakar|Calories burned|Dari jalan, lari, bersepeda, dan olahraga lain.|For walking, running, cycling and more.|olahraga membakar kalori met jalan lari
+biayarokok|money|Biaya merokok|Cost of smoking|Hitung uang yang habis untuk rokok.|See how much smoking costs you.|rokok berhenti hemat vape`);
+add('teks', 'catat', {}, `
+daftarbelanja|tasks|Daftar belanja & tugas|Shopping & to-do list|Centang satu per satu, lalu kirim lewat WhatsApp.|Tick items off and share by WhatsApp.|checklist todo catatan belanja pasar tugas`);
+add('cetak', 'cetak', {}, `
+tulisantangan|sign|Teks ke tulisan tangan|Text to handwriting|Ubah ketikan menjadi tulisan tangan di kertas bergaris.|Turn typing into handwriting on lined paper.|handwriting tulis tangan catatan tugas
+daftarhadir|users|Daftar hadir|Attendance sheet|Lembar absensi dengan kolom tanda tangan.|Sign-in sheet with a signature column.|absensi absen presensi rapat
+kupon|gift|Kupon undian bernomor|Numbered raffle tickets|Nomor urut otomatis dengan sobekan.|Automatic numbers with a tear-off stub.|tiket kupon doorprize jalan sehat nomor
+carikata|search2|Cari kata|Word search|Buat teka-teki mencari kata beserta jawabannya.|Make a word search puzzle with answers.|word search teka teki anak permainan
+latihantulis|type|Latihan menulis anak|Handwriting practice|Lembar menebalkan huruf dan kata.|Tracing sheets for letters and words.|menebalkan huruf tk paud calistung tracing`);
+add('data', 'data', { accept: '.xlsx,.csv,.tsv,.txt' }, `
+kontakvcf|users|Excel ke kontak HP|Excel to phone contacts|Simpan banyak nomor sekaligus ke kontak.|Save many numbers to your phone at once.|vcf vcard kontak simpan nomor wa massal
+hapusganda|filter|Hapus data ganda|Remove duplicate rows|Buang baris yang sama di Excel atau CSV.|Drop repeated rows in Excel or CSV.|duplikat dobel unik excel`);
+
 export const POPULAR = ['merge', 'imgkompres', 'compress', 'pasfoto', 'qrbuat', 'pdf2word', 'lamaran', 'vidkompres', 'cicilan', 'img2pdf', 'invoice', 'umur'];
 
 export const byId = (id) => TOOLS.find((x) => x.id === id);
 export const catOf = (id) => CATS.find((c) => c.id === id);
 export const groupOf = (id) => GROUPS.find((g) => g.id === id);
 
-/** Ranked search over names, keywords and descriptions in both languages. */
+/** Ranked search over names, keywords and descriptions in both languages. boost(id) lifts tools this visitor uses often. */
 const norm = (s) => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
-export function find(q) {
+export function find(q, boost = () => 0) {
   const W = norm(q).split(/[^a-z0-9%]+/).filter((w) => w && !/^(ke|to|the|a|dan|and|di|untuk|cara|buat|bikin|how|for)$/.test(w));
-  const all = rank(W.length ? W : norm(q).split(/\s+/).filter(Boolean));
+  const all = rank(W.length ? W : norm(q).split(/\s+/).filter(Boolean), boost);
   if (all.length || W.length < 2) return all;
   const seen = new Map(); // nothing has every word: rank by how many words fit
   for (const w of W) rank([w]).forEach((x, i) => seen.set(x, (seen.get(x) || 0) + 100 - Math.min(i, 90)));
   return [...seen].sort((a, b) => b[1] - a[1]).map((x) => x[0]).slice(0, 12);
 }
-function rank(W) {
+function rank(W, boost = () => 0) {
   if (!W.length) return [];
   return TOOLS.map((x) => {
     const g = groupOf(x.group), name = norm(x.name.id + ' ' + x.name.en), kw = norm(`${x.kw} ${x.id}`), rest = norm(`${x.desc.id} ${x.desc.en} ${g.name.id} ${g.name.en}`);
@@ -385,6 +425,6 @@ function rank(W) {
       if (!v) return null;
       s += v;
     }
-    return { x, s: s + (norm(x.name.id).startsWith(W[0]) || norm(x.name.en).startsWith(W[0]) ? 6 : 0) - x.name.id.length / 100 };
+    return { x, s: s + (norm(x.name.id).startsWith(W[0]) || norm(x.name.en).startsWith(W[0]) ? 6 : 0) - x.name.id.length / 100 + boost(x.id) };
   }).filter(Boolean).sort((a, b) => b.s - a.s).map((r) => r.x);
 }

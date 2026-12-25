@@ -238,7 +238,7 @@ D.lembur = () => ({
   compute: ({ g, h: hr, d, l, w }) => {
     if (!ready(g)) return null; const u = g / 173; hr = hr || 0; l = l || 0; const n = w === '5' ? 8 : 7;
     const wk = (Math.min(hr, 1) * 1.5 + Math.max(0, hr - 1) * 2) * u * (d || 0), hol = (Math.min(l, n) * 2 + Math.min(1, Math.max(0, l - n)) * 3 + Math.max(0, l - n - 1) * 4) * u;
-    return { bigLabel: _('Upah lembur', 'Overtime pay'), big: rp(wk + hol), rows: [[_('Upah per jam (1/173)', 'Hourly rate (1/173)'), rp(u)], [_('Lembur hari kerja', 'Workday overtime'), rp(wk)], [_('Lembur hari libur', 'Day-off overtime'), rp(hol)]], note: _('Mengikuti PP No. 35 Tahun 2021. Lembur di hari kerja paling lama 4 jam sehari dan 18 jam seminggu.', 'Follows PP No. 35/2021. Workday overtime is limited to 4 hours a day and 18 hours a week.') };
+    return { bigLabel: _('Upah lembur', 'Overtime pay'), big: rp(wk + hol), rows: [[_('Upah per jam (1/173)', 'Hourly rate (1/173)'), rp(u)], [_('Lembur hari kerja', 'Workday overtime'), rp(wk)], [_('Lembur hari libur', 'Day-off overtime'), rp(hol)]], note: _('Mengikuti UU No. 27 Tahun 2026. Lembur di hari kerja paling lama 4 jam sehari dan 18 jam seminggu.', 'Follows PP No. 35/2021. Workday overtime is limited to 4 hours a day and 18 hours a week.') };
   },
 });
 D.bpjs = () => ({
@@ -423,6 +423,79 @@ D.pace = () => ({
 D.tidur = () => ({
   fields: [{ k: 'm', type: 'seg', label: _('Saya ingin', 'I want to'), opts: [['w', _('Bangun jam', 'Wake up at')], ['s', _('Tidur jam', 'Go to bed at')]] }, { k: 't', type: 'time', label: _('Jam', 'Time'), v: '05:00' }],
   compute: ({ m, t }) => { if (!t) return null; const [a, b] = t.split(':').map(Number), x = a * 60 + b, f = (y) => { y = ((y % 1440) + 1440) % 1440; return `${String(Math.floor(y / 60)).padStart(2, '0')}.${String(y % 60).padStart(2, '0')}`; }; return { bigLabel: m === 'w' ? _('Sebaiknya mulai tidur', 'Best time to go to bed') : _('Sebaiknya bangun', 'Best time to wake up'), big: m === 'w' ? f(x - 465) : f(x + 465), table: { head: [_('Siklus tidur', 'Sleep cycles'), _('Lama tidur', 'Sleep'), _('Jam', 'Time')], rows: [6, 5, 4, 3].map((c) => [c, nf(c * 1.5, 1) + ' ' + _('jam', 'hours'), f(m === 'w' ? x - c * 90 - 15 : x + c * 90 + 15)]) }, note: _('Satu siklus tidur sekitar 90 menit, ditambah 15 menit untuk terlelap. Orang dewasa umumnya butuh 7 jam atau lebih.', 'A sleep cycle is about 90 minutes, plus 15 minutes to fall asleep. Most adults need 7 hours or more.') }; },
+});
+
+// ---------- Tambahan: uang ----------
+const PECAHAN = [100000, 50000, 20000, 10000, 5000, 2000, 1000, 500, 200, 100];
+D.uangtunai = () => ({
+  fields: PECAHAN.map((p) => ({ k: 'p' + p, type: 'num', label: rp(p), unit: p >= 1000 ? _('lembar', 'notes') : _('keping', 'coins'), v: p === 100000 ? 3 : p === 50000 ? 2 : '', half: true })),
+  compute: (V) => {
+    const L = PECAHAN.map((p) => [p, Math.max(0, Math.floor(V['p' + p]) || 0)]).filter(([, n]) => n), sum = L.reduce((s, [p, n]) => s + p * n, 0);
+    if (!L.length) return null;
+    return { bigLabel: _('Total uang', 'Total cash'), big: rp(sum), table: { head: [_('Pecahan', 'Value'), _('Jumlah', 'Count'), 'Total'], rows: L.map(([p, n]) => [rp(p), nf(n, 0), rp(p * n)]) } };
+  },
+});
+/** Payments needed to clear a balance, with interest charged monthly. */
+const payoff = (pokok, r, bayar) => { let n = 0, bunga = 0, s = pokok; while (s > 0.5 && n < 1200) { const b = s * r; if (bayar <= b) return null; bunga += b; s = s + b - bayar; n++; } return n < 1200 ? { n, bunga } : null; };
+const lama = (n) => (n >= 12 ? _(`${Math.floor(n / 12)} tahun ${n % 12 ? `${n % 12} bulan` : ''}`, `${Math.floor(n / 12)} years ${n % 12 ? `${n % 12} months` : ''}`).trim() : _(`${n} bulan`, `${n} months`));
+D.bungaflat = () => ({
+  fields: [{ k: 'p', type: 'money', label: _('Uang yang diterima', 'Amount received'), v: 10000000, hint: _('Setelah dipotong biaya admin.', 'After any fees are taken off.') }, { k: 'c', type: 'money', label: _('Cicilan per bulan', 'Monthly payment'), v: 1000000 }, { k: 'n', type: 'num', label: _('Lama cicilan', 'Term'), unit: _('bulan', 'months'), v: 12 }],
+  compute: ({ p, c, n }) => {
+    if (!ready(p, c, n)) return null; n = Math.floor(n); need(p > 0 && n >= 1 && n <= 600, 'Isi jumlah pinjaman dan lama 1 sampai 600 bulan.', 'Enter an amount and a term of 1 to 600 months.');
+    const total = c * n; need(total >= p, 'Total cicilan lebih kecil dari pinjaman. Periksa lagi angkanya.', 'The payments add up to less than the loan. Check the numbers.');
+    const pv = (r) => (r ? c * (1 - (1 + r) ** -n) / r : total); let a = 0, b = 1; while (pv(b) > p && b < 1e3) b *= 2; for (let i = 0; i < 100; i++) { const m = (a + b) / 2; if (pv(m) > p) a = m; else b = m; }
+    return { bigLabel: _('Bunga sebenarnya per tahun', 'Real interest per year'), big: pct(b * 1200, 1), rows: [[_('Bunga flat per bulan', 'Flat rate per month'), pct((total - p) / p / n * 100)], [_('Bunga flat per tahun', 'Flat rate per year'), pct((total - p) / p / n * 1200, 1)], [_('Total dibayar', 'Total paid'), rp(total)], [_('Total bunga dan biaya', 'Interest and fees'), rp(total - p)]], note: _('Bunga flat terlihat kecil karena selalu dihitung dari pinjaman awal. Pakai bunga sebenarnya untuk membandingkan pinjaman.', 'Flat rates look small because they ignore what you already repaid. Compare loans with the real rate.') };
+  },
+});
+D.pelunasan = () => ({
+  fields: [{ k: 's', type: 'money', label: _('Sisa pokok pinjaman', 'Remaining balance'), v: 200000000 }, { k: 'r', type: 'num', label: _('Bunga efektif', 'Effective interest'), unit: _('% / tahun', '% / year'), v: 10, half: true }, { k: 'c', type: 'money', label: _('Cicilan sekarang', 'Current payment'), v: 2650000, half: true }, { k: 'x', type: 'money', label: _('Tambahan tiap bulan', 'Extra each month'), v: 500000, half: true }, { k: 'l', type: 'money', label: _('Bayar sekaligus sekarang', 'Lump sum now'), v: 0, half: true }],
+  compute: ({ s, r, c, x, l }) => {
+    if (!ready(s, r, c)) return null; x = x || 0; l = Math.min(l || 0, s); const a = payoff(s, r / 1200, c); need(a, 'Cicilan ini belum cukup untuk menutup bunganya.', 'This payment does not cover the interest.');
+    const b = payoff(s - l, r / 1200, c + x);
+    return { bigLabel: _('Bunga yang dihemat', 'Interest saved'), big: rp(a.bunga - b.bunga), rows: [[_('Lunas lebih cepat', 'Paid off sooner by'), a.n - b.n ? lama(a.n - b.n) : '–'], [_('Lama tanpa tambahan', 'Time without extra'), lama(a.n)], [_('Lama dengan tambahan', 'Time with extra'), b.n ? lama(b.n) : _('langsung lunas', 'paid off now')], [_('Bunga tanpa tambahan', 'Interest without extra'), rp(a.bunga)], [_('Bunga dengan tambahan', 'Interest with extra'), rp(b.bunga)]], note: _('Tanyakan biaya penalti pelunasan ke bank sebelum membayar lebih awal.', 'Ask your bank about early repayment fees first.') };
+  },
+});
+D.emas = () => ({
+  fields: [{ k: 'g', type: 'num', label: _('Berat', 'Weight'), unit: 'gram', v: 5, half: true }, { k: 'k', type: 'select', label: _('Kadar', 'Purity'), half: true, opts: [['24', '24 karat'], ['23', '23 karat'], ['22', '22 karat'], ['20', '20 karat'], ['18', '18 karat'], ['17', '17 karat'], ['16', '16 karat'], ['14', '14 karat'], ['9', '9 karat']] }, { k: 'h', type: 'money', label: _('Harga emas 24 karat per gram hari ini', 'Today’s 24k price per gram'), hint: _('Lihat harga terbaru di toko atau situs penjual emas.', 'Check a gold seller for the current price.') }, { k: 'o', type: 'num', label: _('Potongan saat dijual', 'Deduction when selling'), unit: '%', v: 0, half: true }, { k: 'b', type: 'money', label: _('Harga beli dulu (boleh kosong)', 'What you paid (optional)'), half: true }],
+  empty: _('Isi harga emas per gram hari ini.', 'Enter today’s gold price per gram.'),
+  compute: ({ g, k, h: hg, o, b }) => {
+    if (!ready(g, hg)) return null; const murni = g * k / 24, v = murni * hg, net = v * (1 - (o || 0) / 100);
+    return { bigLabel: _('Perkiraan nilai', 'Estimated value'), big: rp(net), rows: [[_('Emas murni', 'Pure gold'), nf(murni, 3) + ' gram'], o > 0 && [_('Sebelum potongan', 'Before deduction'), rp(v)], ready(b) && b > 0 && [net >= b ? _('Untung', 'Gain') : _('Rugi', 'Loss'), `${rp(Math.abs(net - b))} (${pct(Math.abs(net - b) / b * 100, 1)})`]] };
+  },
+});
+// Multipliers for severance and long service pay by reason, Law 27/2026 articles 236-249
+const PHK = [[1, 1.5, 'Perusahaan tutup atas keputusan pemilik', 'Company closed by its owner'], [1, 1, 'Perusahaan tutup karena rugi 2 tahun', 'Closed after 2 years of losses'], [1, 1, 'Perusahaan pailit atau PKPU', 'Bankruptcy or debt suspension'], [1, 1, 'Keadaan memaksa, misalnya bencana', 'Force majeure'], [1, 1, 'Perusahaan bergabung, karyawan tidak mau lanjut', 'Merger, employee declines to stay'], [2, 1, 'Perusahaan bergabung, karyawan tidak diterima', 'Merger, employer does not keep the employee'], [1, 1, 'Pelanggaran setelah SP 1, 2, dan 3', 'Breach after three warning letters'], [2, 1, 'Memasuki usia pensiun', 'Retirement'], [2, 1, 'Meninggal dunia (untuk ahli waris)', 'Death (paid to heirs)'], [2, 2, 'Sakit berkepanjangan atau cacat kerja', 'Long illness or work disability']];
+D.pesangon = () => ({
+  fields: [
+    { k: 'g', type: 'money', label: _('Gaji pokok dan tunjangan tetap', 'Base pay and fixed allowances'), v: 5000000 },
+    { k: 't', type: 'num', label: _('Masa kerja', 'Years worked'), unit: _('tahun', 'years'), v: 5, half: true }, { k: 'b', type: 'num', label: _('Tambahan bulan', 'Extra months'), unit: _('bulan', 'months'), v: 0, half: true },
+    { k: 'a', type: 'select', label: _('Alasan berhenti', 'Reason'), opts: PHK.map(([, , id, en], n) => [n, _(id, en)]) },
+    { k: 'c', type: 'num', label: _('Sisa cuti tahunan', 'Unused annual leave'), unit: _('hari', 'days'), v: 0, half: true }, { k: 'w', type: 'select', half: true, label: _('Hari kerja seminggu', 'Working days a week'), opts: [['21', _('5 hari', '5 days')], ['25', _('6 hari', '6 days')]] },
+  ],
+  compute: ({ g, t, b, a, c, w }) => {
+    if (!ready(g, t)) return null; const y = t + (b || 0) / 12; need(y >= 0 && y <= 60, 'Periksa masa kerjanya.', 'Check the years worked.');
+    const up = Math.min(9, Math.floor(y + 1e-9) + 1), pm = y < 3 ? 0 : y >= 24 ? 10 : Math.floor((y + 1e-9) / 3) + 1, [x, z] = PHK[a], cuti = (c || 0) * g / w;
+    return { bigLabel: _('Perkiraan total', 'Estimated total'), big: rp(up * x * g + pm * z * g + cuti), rows: [[_(`Uang pesangon (${nf(x)} × ${up} bulan upah)`, `Severance (${nf(x)} × ${up} months)`), rp(up * x * g)], [_(`Penghargaan masa kerja (${nf(z)} × ${pm} bulan upah)`, `Long service pay (${nf(z)} × ${pm} months)`), rp(pm * z * g)], cuti > 0 && [_('Sisa cuti', 'Unused leave'), rp(cuti)]], note: _('Memakai besaran minimal UU No. 27 Tahun 2026 yang berlaku sejak 28 Oktober 2026, untuk karyawan tetap dan belum dipotong pajak. Perjanjian kerja bisa memberi lebih. Aturan pelaksananya masih disusun, jadi pastikan ke HRD atau Dinas Ketenagakerjaan.', 'Uses the minimums in Indonesian Law 27/2026, in force since 28 October 2026, for permanent staff and before tax. Contracts may give more. Detailed rules are still being written, so confirm with HR or the labour office.') };
+  },
+});
+
+// ---------- Tambahan: kesehatan ----------
+D.tensi = () => ({
+  fields: [{ k: 's', type: 'num', label: _('Angka atas (sistolik)', 'Upper (systolic)'), unit: 'mmHg', v: 118, half: true }, { k: 'd', type: 'num', label: _('Angka bawah (diastolik)', 'Lower (diastolic)'), unit: 'mmHg', v: 76, half: true }],
+  compute: ({ s, d }) => {
+    if (!ready(s, d)) return null; need(s >= 50 && s <= 300 && d >= 30 && d <= 200 && s > d, 'Periksa angkanya. Angka atas harus lebih besar dari angka bawah.', 'Check the numbers. The upper one must be larger.');
+    const K = [[180, 110, _('Hipertensi derajat 3', 'Grade 3 hypertension')], [160, 100, _('Hipertensi derajat 2', 'Grade 2 hypertension')], [140, 90, _('Hipertensi derajat 1', 'Grade 1 hypertension')], [130, 85, _('Normal tinggi', 'High normal')], [120, 80, 'Normal'], [0, 0, 'Optimal']], i = K.findIndex(([a, b]) => s >= a || d >= b), low = s < 90 || d < 60;
+    return { bigLabel: _('Kategori', 'Category'), big: low && i === 5 ? _('Rendah', 'Low') : K[i][2], table: { head: [_('Kategori', 'Category'), _('Atas', 'Upper'), _('Bawah', 'Lower')], rows: [['Optimal', '< 120', '< 80'], ['Normal', '120–129', '80–84'], [K[3][2], '130–139', '85–89'], [K[2][2], '140–159', '90–99'], [K[1][2], '160–179', '100–109'], [K[0][2], '≥ 180', '≥ 110']] }, note: i === 0 ? _('Angka ini sangat tinggi. Ukur ulang setelah istirahat 5 menit. Jika tetap tinggi, atau ada nyeri dada, sesak, lemah separuh badan, atau pandangan kabur, segera ke IGD.', 'This is very high. Rest 5 minutes and measure again. If it stays high, or there is chest pain, breathlessness, weakness on one side or blurred vision, go to an emergency room now.') : _('Satu kali ukur belum cukup untuk memastikan. Ukur beberapa kali di hari berbeda dan bicarakan dengan dokter.', 'One reading is not a diagnosis. Measure on several days and talk to a doctor.') };
+  },
+});
+const MET = [[3.5, 'Jalan santai', 'Walking'], [4.8, 'Jalan cepat', 'Brisk walking'], [8.3, 'Lari 8 km/jam', 'Running 8 km/h'], [9.8, 'Lari 10 km/jam', 'Running 10 km/h'], [6.8, 'Bersepeda sedang', 'Cycling, moderate'], [5.8, 'Berenang santai', 'Swimming, easy'], [5.5, 'Bulu tangkis', 'Badminton'], [7, 'Futsal atau sepak bola', 'Football'], [6.5, 'Basket', 'Basketball'], [5, 'Senam aerobik', 'Aerobics'], [3.5, 'Angkat beban', 'Weight training'], [2.5, 'Yoga', 'Yoga'], [11, 'Lompat tali', 'Skipping'], [4, 'Naik tangga', 'Climbing stairs'], [3.3, 'Bersih-bersih rumah', 'Housework']];
+D.kaloribakar = () => ({
+  fields: [{ k: 'a', type: 'select', label: _('Kegiatan', 'Activity'), opts: MET.map(([, i, e], n) => [n, _(i, e)]) }, { k: 'w', type: 'num', label: _('Berat badan', 'Weight'), unit: 'kg', v: 60, half: true }, { k: 't', type: 'num', label: _('Lama', 'Duration'), unit: _('menit', 'min'), v: 30, half: true }],
+  compute: ({ a, w, t }) => { if (!ready(w, t)) return null; const c = (m) => m * w * t / 60; return { bigLabel: _('Kalori terbakar', 'Calories burned'), big: `${nf(c(MET[a][0]), 0)} kkal`, rows: [[_('Setara nasi putih', 'About as much white rice'), `${nf(c(MET[a][0]) / 1.3, 0)} gram`]], table: { head: [_('Kegiatan lain', 'Other activities'), 'kkal'], rows: MET.filter((_x, i) => i !== +a).sort((x, y) => y[0] - x[0]).map(([m, i, e]) => [_(i, e), nf(c(m), 0)]) }, note: _('Perkiraan rata-rata. Hasil tiap orang berbeda.', 'An average estimate. Results differ from person to person.') }; },
+});
+D.biayarokok = () => ({
+  fields: [{ k: 'n', type: 'num', label: _('Rokok per hari', 'Cigarettes a day'), unit: _('batang', 'sticks'), v: 12, half: true }, { k: 'i', type: 'num', label: _('Isi per bungkus', 'Per pack'), unit: _('batang', 'sticks'), v: 16, half: true }, { k: 'h', type: 'money', label: _('Harga per bungkus', 'Price per pack'), v: 35000 }, { k: 'y', type: 'num', label: _('Sudah berapa lama', 'For how long'), unit: _('tahun', 'years'), v: 5 }],
+  compute: ({ n, i, h: hr, y }) => { if (!ready(n, i, hr) || i <= 0) return null; const d = n / i * hr; return { bigLabel: _('Pengeluaran per tahun', 'Spent per year'), big: rp(d * 365), rows: [[_('Per hari', 'Per day'), rp(d)], [_('Per bulan', 'Per month'), rp(d * 365 / 12)], y > 0 && [_(`Selama ${nf(y)} tahun`, `Over ${nf(y)} years`), rp(d * 365 * y)], [_('Jika berhenti 10 tahun', 'Saved by quitting for 10 years'), rp(d * 3650)]], note: _('Ingin berhenti? Layanan konseling Kemenkes ada di 0800-177-6565.', 'Want to quit? Indonesia’s free quitline is 0800-177-6565.') }; },
 });
 
 export function mount(root, tool) { form(root, D[tool.id]); }

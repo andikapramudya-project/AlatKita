@@ -5,7 +5,7 @@
 <h1 align="center">AlatKita</h1>
 
 <p align="center">
-  224 alat gratis untuk pekerjaan sehari-hari, langsung di browser.<br>
+  253 alat gratis untuk pekerjaan sehari-hari, langsung di browser.<br>
   Dibuat oleh <b>Andika Pramudya</b>.
 </p>
 
@@ -25,23 +25,24 @@ Situs ini bisa dipasang sebagai aplikasi (PWA), tersedia dalam Bahasa Indonesia 
 
 - **Privat.** Tidak ada unggahan, akun, analitik, atau pelacakan. Semua pustaka disimpan di repositori ini, tanpa CDN pihak ketiga.
 - **Offline.** Setelah kunjungan pertama, sebagian besar alat berfungsi tanpa internet. Mesin besar (video, HEIC, OCR, enkripsi PDF, pembaca QR) ikut tersimpan setelah pertama kali dipakai.
+- **Personal.** Favorit, riwayat, dan alat yang sering dipakai diingat di perangkat pengguna saja, tidak dikirim ke mana pun.
 - **Ringan.** Situs statis tanpa proses build. Mesin besar seperti OCR hanya dimuat saat alatnya dipakai.
 
 ## Alat yang tersedia
 
 | Kategori | Alat |
 | --- | --- |
-| **PDF** (51) | Gabung PDF, Pisah PDF, Atur halaman, Putar PDF, Hapus halaman, Ambil halaman, Balik urutan, Sisipkan halaman kosong, Beberapa halaman per lembar, Potong PDF, Ubah ukuran halaman, Tanda tangan PDF, Tambah watermark, Nomor halaman, Tambah teks, Tambah gambar, Edit properti, Header & footer, Isi formulir, Tambah bookmark, Mode baca & EPUB, PDF ke Word, Gambar ke PDF, PDF ke gambar, PDF ke teks, PDF ke Excel, PDF ke PowerPoint, OCR PDF, Ambil gambar, Kompres PDF, PDF hitam putih, Ratakan PDF, Bandingkan PDF, Hapus metadata, Kunci PDF, Buka kunci PDF, Sensor PDF, Buat buklet, Gabung scan bolak-balik, Belah halaman ganda, Hapus halaman kosong, Tambah margin PDF, Cetak poster, Stempel PDF, Lampiran PDF, Hapus komentar, PDF ke gambar panjang, PDF ke Markdown, PDF mode gelap, Perbaiki PDF rusak, Info PDF |
-| **Gambar & QR** (24) | Kompres foto, Ubah ukuran foto, Konversi gambar, Putar & balik foto, Watermark foto, Atur cahaya & warna, Efek foto, Hapus latar polos, Bersihkan tanda tangan, Foto bulat & bentuk, Bingkai tangkapan layar, Hapus lokasi foto, Kolase foto, Foto jadi GIF, Potong foto, Pas foto, Sensor foto, Potong foto grid, Buat meme, Palet warna dari foto, Favicon & ikon situs, Buat kode QR, Baca QR & barcode, Buat barcode |
+| **PDF** (53) | Gabung PDF, Pisah PDF, Atur halaman, Putar PDF, Hapus halaman, Ambil halaman, Balik urutan, Sisipkan halaman kosong, Beberapa halaman per lembar, Potong PDF, Ubah ukuran halaman, Tanda tangan PDF, Tambah watermark, Nomor halaman, Tambah teks, Tambah gambar, Edit properti, Header & footer, Isi formulir, Tambah bookmark, Mode baca & EPUB, PDF ke Word, Gambar ke PDF, PDF ke gambar, PDF ke teks, PDF ke Excel, PDF ke PowerPoint, OCR PDF, Ambil gambar, Kompres PDF, PDF hitam putih, Ratakan PDF, Bandingkan PDF, Hapus metadata, Kunci PDF, Buka kunci PDF, Sensor PDF, Buat buklet, Gabung scan bolak-balik, Belah halaman ganda, Hapus halaman kosong, Tambah margin PDF, Cetak poster, Stempel PDF, Lampiran PDF, Hapus komentar, PDF ke gambar panjang, PDF ke Markdown, PDF mode gelap, Perbaiki PDF rusak, Info PDF, Pasang kop surat, Gandakan halaman |
+| **Gambar & QR** (29) | Kompres foto, Ubah ukuran foto, Konversi gambar, Putar & balik foto, Watermark foto, Atur cahaya & warna, Efek foto, Hapus latar polos, Bersihkan tanda tangan, Foto bulat & bentuk, Bingkai tangkapan layar, Hapus lokasi foto, Kolase foto, Foto jadi GIF, Potong foto, Pas foto, Sensor foto, Potong foto grid, Buat meme, Palet warna dari foto, Favicon & ikon situs, Buat kode QR, Baca QR & barcode, Buat barcode, Cetak KTP & kartu, Foto profil tanpa terpotong, Tanggal & lokasi di foto, Ubah DPI foto, Stiker WhatsApp |
 | **Audio & video** (25) | Kompres video, Potong video, Ubah bentuk video, Konversi video, Video ke MP3, Suara video, Kecepatan video, Putar video, Teks di video, Filter video, Video ke GIF, Ambil gambar dari video, Gabung video, Foto jadi video, Potong audio, Konversi audio, Tempo & nada audio, Efek audio, Gabung audio, Rekam suara, Rekam layar & kamera, Teleprompter, Geser subtitle, Suara tidur & nada, Metronom |
-| **Surat & dokumen** (18) | Surat lamaran kerja, Buat CV, Invoice & penawaran, Kwitansi, Slip gaji, Surat izin sekolah, Surat izin & cuti kerja, Surat pengunduran diri, Surat kuasa, Surat pernyataan, Surat keterangan kerja, Surat undangan resmi, Perjanjian sewa, Perjanjian utang piutang, Perjanjian jual beli, Surat rekomendasi, Surat pengaduan, Notulen rapat |
-| **Keuangan & kerja** (21) | Simulasi cicilan & KPR, Pajak gaji PPh 21, Hitung THR, Upah lembur, Iuran BPJS, Konversi gaji, Kalkulator zakat, Hitung diskon, Hitung PPN, Harga jual & laba, Titik impas usaha, Bagi tagihan, Bandingkan harga satuan, Biaya listrik, Biaya BBM perjalanan, Bunga deposito, Pertumbuhan investasi, Target tabungan, Dana darurat, Lunasi kartu kredit, Dampak inflasi |
+| **Surat & dokumen** (23) | Surat lamaran kerja, Buat CV, Invoice & penawaran, Kwitansi, Slip gaji, Surat izin sekolah, Surat izin & cuti kerja, Surat pengunduran diri, Surat kuasa, Surat pernyataan, Surat keterangan kerja, Surat undangan resmi, Perjanjian sewa, Perjanjian utang piutang, Perjanjian jual beli, Surat rekomendasi, Surat pengaduan, Notulen rapat, Berita acara serah terima, Tanda terima, Surat tugas, Surat izin orang tua, Surat peringatan (SP) |
+| **Keuangan & kerja** (27) | Simulasi cicilan & KPR, Pajak gaji PPh 21, Hitung THR, Upah lembur, Iuran BPJS, Konversi gaji, Kalkulator zakat, Hitung diskon, Hitung PPN, Harga jual & laba, Titik impas usaha, Bagi tagihan, Bandingkan harga satuan, Biaya listrik, Biaya BBM perjalanan, Bunga deposito, Pertumbuhan investasi, Target tabungan, Dana darurat, Lunasi kartu kredit, Dampak inflasi, Catatan keuangan, Hitung pesangon, Cek bunga sebenarnya, Percepat lunas pinjaman, Hitung nilai emas, Hitung uang tunai |
 | **Hitung & sekolah** (15) | Kalkulator ilmiah, Konversi satuan, Grafik fungsi, Hitung persen, Nilai akhir yang dibutuhkan, Hitung IPK, Statistik data, Pecahan, Luas & volume, KPK & FPB, Persamaan kuadrat, Perbandingan senilai, Permutasi & kombinasi, Konversi bilangan, Angka Romawi |
-| **Kesehatan** (9) | BMI & berat ideal, Kebutuhan kalori, Kebutuhan air minum, Jam tidur ideal, Hari perkiraan lahir, Masa subur, Zona detak jantung, Pace lari, Lemak tubuh |
+| **Kesehatan** (12) | BMI & berat ideal, Kebutuhan kalori, Kebutuhan air minum, Jam tidur ideal, Hari perkiraan lahir, Masa subur, Zona detak jantung, Pace lari, Lemak tubuh, Cek tekanan darah, Kalori terbakar, Biaya merokok |
 | **Waktu & tanggal** (10) | Hitung umur, Selisih tanggal, Tambah atau kurangi hari, Weton Jawa, Kalender hijriah, Zona waktu dunia, Hitung jam kerja, Timer & stopwatch, Pomodoro, Hitung mundur acara |
-| **Teks** (18) | Hitung kata & karakter, Ubah huruf besar kecil, Terbilang, Rapikan teks, Cari & ganti, Urutkan & saring baris, Ambil email & nomor, Bandingkan teks, Link WhatsApp, Undian & acak nama, Bagi kelompok, Huruf unik, Bacakan teks, Markdown ke HTML, Daftar ke koma, Ulang teks, Sandi & kode, Teks contoh |
-| **Siap cetak** (9) | Kalender cetak, Kertas bergaris & kotak, Jadwal pelajaran, Pelacak kebiasaan, Sertifikat massal, Label undangan, Kartu nama, Soal matematika anak, Sudoku |
-| **Data & developer** (16) | Excel ke CSV & JSON, Gabung Excel & CSV, Buat ZIP, Buka ZIP, CSV ke JSON, Rapikan JSON, Rapikan XML, Base64, URL encode & decode, Baca JWT, Uji regex, Unix timestamp, UUID & ID acak, Kode warna, Kontras warna, Gradien CSS |
+| **Teks** (19) | Hitung kata & karakter, Ubah huruf besar kecil, Terbilang, Rapikan teks, Cari & ganti, Urutkan & saring baris, Ambil email & nomor, Bandingkan teks, Link WhatsApp, Undian & acak nama, Bagi kelompok, Huruf unik, Bacakan teks, Markdown ke HTML, Daftar ke koma, Ulang teks, Sandi & kode, Teks contoh, Daftar belanja & tugas |
+| **Siap cetak** (14) | Kalender cetak, Kertas bergaris & kotak, Jadwal pelajaran, Pelacak kebiasaan, Sertifikat massal, Label undangan, Kartu nama, Soal matematika anak, Sudoku, Teks ke tulisan tangan, Daftar hadir, Kupon undian bernomor, Cari kata, Latihan menulis anak |
+| **Data & developer** (18) | Excel ke CSV & JSON, Gabung Excel & CSV, Buat ZIP, Buka ZIP, CSV ke JSON, Rapikan JSON, Rapikan XML, Base64, URL encode & decode, Baca JWT, Uji regex, Unix timestamp, UUID & ID acak, Kode warna, Kontras warna, Gradien CSS, Excel ke kontak HP, Hapus data ganda |
 | **Keamanan** (8) | Buat kata sandi, Cek kekuatan sandi, Sensor data pribadi, Kunci teks rahasia, Baca NIK, Cek nomor kartu & IMEI, Hash & checksum, Kunci file |
 
 ### Sorotan
@@ -125,6 +126,7 @@ Tarif pajak, BPJS, dan zakat adalah perkiraan dan bisa berubah. Periksa aturan t
 | heic-to dan libheif | LGPL-3.0 |
 | jsQR | Apache-2.0 |
 | qrcode-generator, JsBarcode, gifenc | MIT |
+| Caveat, Patrick Hand, Indie Flower (tulisan tangan) | SIL Open Font License 1.1 |
 | Plus Jakarta Sans | SIL Open Font License 1.1 |
 
 ---

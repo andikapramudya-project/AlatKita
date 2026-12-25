@@ -33,7 +33,8 @@ const L = {
   demo3: { id: 'Hasilnya satu file HTML yang bisa dibaca tanpa internet, atau EPUB untuk aplikasi e-book.', en: 'You get one HTML file that reads without internet, or an EPUB for e-book apps.' },
   demoTry: { id: 'Coba ganti tema dan ukuran huruf', en: 'Try the theme and text size' },
   ctaRead: { id: 'Buka Mode baca', en: 'Open reading mode' },
-  src: { id: 'Kode sumber', en: 'Source code' }, by: { id: 'dibuat oleh Andika Pramudya', en: 'made by Andika Pramudya' }, credit: { id: 'AlatKita, dibuat oleh', en: 'AlatKita, made by' },
+  src: { id: 'Kode sumber', en: 'Source code' }, credit: { id: 'dibuat oleh', en: 'made by' },
+  often: { id: 'Sering kamu pakai', en: 'You use these often' }, terms: { id: 'Pencarian terakhir', en: 'Recent searches' },
   install: { id: 'Pasang', en: 'Install' }, skip: { id: 'Lewati ke konten', en: 'Skip to content' },
   upd: { id: 'Versi baru sudah siap.', en: 'A new version is ready.' }, reload: { id: 'Muat ulang', en: 'Reload' },
   title: { id: 'AlatKita: alat sehari-hari dalam satu tempat', en: 'AlatKita: everyday tools in one place' },
@@ -48,7 +49,19 @@ const ICO = {
 // ---------- Saved on this device ----------
 const saved = (k) => { try { return (JSON.parse(LS.get(k)) || []).filter(byId); } catch { return []; } };
 const FAV = 'pdfdika.fav', RECENT = 'pdfdika.recent';
-const remember = (id) => LS.set(RECENT, JSON.stringify([id, ...saved(RECENT).filter((x) => x !== id)].slice(0, 8)));
+const USES = 'pdfdika.uses', TERMS = 'pdfdika.terms';
+const parse = (k, d) => { try { return JSON.parse(LS.get(k)) || d; } catch { return d; } };
+const uses = () => parse(USES, {});
+const remember = (id, searched) => {
+  LS.set(RECENT, JSON.stringify([id, ...saved(RECENT).filter((x) => x !== id)].slice(0, 12)));
+  const u = uses(); u[id] = (u[id] || 0) + 1; LS.set(USES, JSON.stringify(u));
+  if (searched && lastQ.length > 2) { LS.set(TERMS, JSON.stringify([lastQ, ...parse(TERMS, []).filter((x) => x.toLowerCase() !== lastQ.toLowerCase())].slice(0, 6))); }
+};
+/** Tools opened at least twice on this device, most used first. */
+const often = (n) => { const u = uses(); return Object.keys(u).filter((id) => u[id] > 1 && byId(id)).sort((a, b) => u[b] - u[a]).slice(0, n).map(byId); };
+/** The visitor's own favourites and habits lead, the general list fills the rest. */
+const suggested = (n = POPULAR.length) => [...new Set([...often(6), ...POPULAR.map(byId)])].slice(0, n);
+const lift = () => { const u = uses(), f = saved(FAV); return (id) => Math.min(u[id] || 0, 6) * 0.8 + (f.includes(id) ? 3 : 0); };
 
 function star(tool) {
   const b = h('button', { class: 'star', type: 'button', html: svg(ICO.star) });
@@ -64,11 +77,11 @@ const inGroup = (g) => TOOLS.filter((x) => x.group === g);
 function searchBox(cls, onInput, value = '') {
   const input = h('input', { type: 'search', placeholder: t(L.search), 'aria-label': t(L.findT), value, autocomplete: 'off', enterkeyhint: 'search' });
   input.addEventListener('input', () => onInput(input.value.trim()));
-  input.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); const r = find(input.value); if (r.length === 1) location.hash = '#/' + r[0].id; else input.blur(); } });
+  input.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); const r = find(input.value, lift()); if (r.length === 1) location.hash = '#/' + r[0].id; else input.blur(); } });
   return { input, el: h('div', { class: 'search ' + cls, html: svg(I.search) }, input) };
 }
 function results(q) {
-  const r = find(q);
+  const r = find(q, lift());
   return r.length ? h('section', { class: 'block', 'aria-live': 'polite' }, h('h2', null, t(L.results, { n: r.length, q })), list(r.slice(0, 40)))
     : h('div', { class: 'empty', 'aria-live': 'polite' }, h('p', null, t(L.none, { q })), h('a', { class: 'btn', href: '#/kategori' }, t(L.seeAll)));
 }
@@ -117,12 +130,12 @@ function index() {
 function renderHome() {
   const body = h('div'), picked = h('div'), fileIn = h('input', { type: 'file', multiple: true, class: 'sr', tabindex: '-1', 'aria-hidden': 'true' });
   const draw = (q) => {
-    if (q) return body.replaceChildren(results(q));
+    lastQ = q; if (q) return body.replaceChildren(results(q));
     const rec = saved(RECENT).slice(0, 4).map(byId), fav = saved(FAV).slice(0, 8).map(byId);
     body.replaceChildren(...[
       fav.length && h('section', { class: 'block' }, h('div', { class: 'block-head' }, h('h2', null, t(L.fav)), fav.length === 8 && h('a', { href: '#/favorit' }, t(L.favT))), tiles(fav)),
       rec.length && h('section', { class: 'block' }, h('div', { class: 'block-head' }, h('h2', null, t(L.recent)), h('button', { class: 'linkbtn', type: 'button', onclick: () => { LS.set(RECENT, '[]'); draw(''); } }, t(L.clearRecent))), tiles(rec)),
-      h('section', { class: 'block' }, h('h2', null, t(L.popular)), tiles(POPULAR.map(byId))),
+      h('section', { class: 'block' }, h('h2', null, t(L.popular)), tiles(suggested())),
       h('section', { class: 'block' }, h('h2', null, t(L.cats)), index()),
     ].filter(Boolean));
   };
@@ -157,15 +170,28 @@ function renderGroup(g) {
   } else kids.push(h('section', { class: 'block' }, list(all)));
   page(title, ...kids);
 }
+const clearBtn = (label, keys, then) => h('button', { class: 'linkbtn', type: 'button', onclick: () => { keys.forEach((k) => LS.set(k, k === USES ? '{}' : '[]')); then(); } }, label);
+const block = (title, kid, act) => h('section', { class: 'block' }, h('div', { class: 'block-head' }, h('h2', null, title), act), kid);
+/** What to show before anything is typed: past searches, habits, history, then the general list. */
+function searchIdle(redraw, pick) {
+  const terms = parse(TERMS, []), of = often(6), rec = saved(RECENT).map(byId).filter((x) => !of.includes(x)).slice(0, 6), rest = POPULAR.map(byId).filter((x) => !of.includes(x) && !rec.includes(x));
+  return [
+    terms.length && block(t(L.terms), h('div', { class: 'chips' }, terms.map((q) => h('button', { class: 'chip', type: 'button', html: svg(I.search), onclick: () => pick(q) }, q))), clearBtn(t(L.clearRecent), [TERMS], redraw)),
+    of.length && block(t(L.often), tiles(of)),
+    rec.length && block(t(L.recent), tiles(rec), clearBtn(t(L.clearRecent), [RECENT, USES], redraw)),
+    block(t(L.popular), tiles(rest)),
+  ].filter(Boolean);
+}
 function renderSearch() {
-  const body = h('div'), draw = (q) => { lastQ = q; body.replaceChildren(q ? results(q) : h('section', { class: 'block' }, h('h2', null, t(L.popular)), tiles(POPULAR.map(byId)))); };
+  const body = h('div'), draw = (q) => { lastQ = q; body.replaceChildren(...(q ? [results(q)] : searchIdle(() => draw(''), (x) => { s.input.value = x; draw(x); }))); };
   const s = searchBox('', draw, lastQ); draw(lastQ);
   page(t(L.findT), head(t(L.findT), null, s.el), body); s.input.focus({ preventScroll: true });
 }
 let lastQ = '';
 function renderFav() {
-  const f = saved(FAV).map(byId);
-  page(t(L.favT), head(t(L.favT), t(L.favP)), f.length ? h('section', { class: 'block' }, list(f)) : h('div', { class: 'empty' }, h('p', null, t(L.favNone)), h('a', { class: 'btn', href: '#/kategori' }, t(L.seeAll))));
+  const f = saved(FAV).map(byId), of = often(12).filter((x) => !f.includes(x)).slice(0, 6), rec = saved(RECENT).map(byId).filter((x) => !f.includes(x) && !of.includes(x)).slice(0, 6);
+  page(t(L.favT), head(t(L.favT), t(L.favP)), f.length ? h('section', { class: 'block' }, list(f)) : h('div', { class: 'empty' }, h('p', null, t(L.favNone)), !of.length && !rec.length && h('a', { class: 'btn', href: '#/kategori' }, t(L.seeAll))),
+    of.length > 0 && block(t(L.often), list(of)), rec.length > 0 && block(t(L.recent), list(rec), clearBtn(t(L.clearRecent), [RECENT, USES], renderFav)));
 }
 
 async function renderTool(tool) {
@@ -178,7 +204,7 @@ async function renderTool(tool) {
   page(t(tool.name), h('a', { class: 'crumb', href: '#/kategori/' + g.id, html: svg(I.back) }, t(g.name)),
     h('header', { class: 'tool-head' }, h('div', null, h('h1', null, t(tool.name)), h('p', null, t(tool.desc))), h('div', { class: 'head-acts' }, share, star(tool))),
     root, h('section', { class: 'more' }, h('div', { class: 'block-head' }, h('h2', null, t(L.more, { g: t(g.name) }))), tiles(near)));
-  remember(tool.id);
+  remember(tool.id, cameFrom === '' || cameFrom === 'cari');
   try {
     const mod = await import(`./tools/${tool.module || tool.id}.js`);
     await mod.mount(root, tool);
@@ -186,9 +212,11 @@ async function renderTool(tool) {
 }
 
 const TABS = [['', 'home', L.home], ['kategori', 'grid', L.cat], ['cari', null, L.find], ['favorit', 'star', L.fav]];
+let here = null, cameFrom = null;
 function route() {
   const [a, b] = location.hash.replace(/^#\/?/, '').split(/[?#]/)[0].split('/');
   const tool = a && byId(a), g = a === 'kategori' && b && groupOf(b);
+  cameFrom = here; here = a;
   const go = () => {
     document.body.classList.toggle('in-tool', !!tool);
     if (tool) renderTool(tool);
@@ -212,7 +240,7 @@ function chrome() {
   $('#langLabel').textContent = getLang() === 'id' ? 'EN' : 'ID';
   $('#langBtn').setAttribute('aria-label', getLang() === 'id' ? 'Switch to English' : 'Ganti ke Bahasa Indonesia');
   $('#srcLink').textContent = t(L.src); $('#installLabel').textContent = t(L.install); $('.skip').textContent = t(L.skip);
-  $('#byline').textContent = t(L.by); $('#credit').textContent = t(L.credit); $('#year').textContent = new Date().getFullYear();
+  $('#credit').textContent = t(L.credit); $('#year').textContent = new Date().getFullYear();
   $('#rail').replaceChildren(h('a', { href: '#/', 'data-k': 'home', html: svg(ICO.home) }, t(L.home)), h('a', { href: '#/favorit', 'data-k': 'favorit', html: svg(ICO.star) }, t(L.fav)), h('hr'),
     ...GROUPS.map((g) => h('a', { href: '#/kategori/' + g.id, 'data-k': g.id, html: svg(g.icon) }, t(g.name), h('span', null, inGroup(g.id).length))));
   $('#tabs').replaceChildren(...TABS.map(([k, i, l]) => h('a', { href: '#/' + k, 'data-k': k, html: svg(i ? ICO[i] : I.search) }, t(l))));
