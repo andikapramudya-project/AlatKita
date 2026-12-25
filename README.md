@@ -10,7 +10,7 @@
 </p>
 
 <p align="center">
-  <a href="https://andikapramudya-project.github.io/PDF-Dika/"><b>Buka AlatKita</b></a>
+  <a href="https://andikapramudya-project.github.io/AlatKita/"><b>Buka AlatKita</b></a>
 </p>
 
 ---
