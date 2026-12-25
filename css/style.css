@@ -3,7 +3,7 @@
 /* AlatKita. Liquid glass, sharing its language with Image Desk: soft colour behind, clear panels in front.
    Panels only tint what is behind them. Blur is kept for the parts that float over moving content, so phones stay fast. */
 :root {
-  --bg: #EEF1F6; --solid: #FFFFFF; --surface: rgba(255, 255, 255, .6); --surface-2: rgba(23, 32, 58, .07); --raise: #FFFFFF; --well: rgba(23, 32, 58, .06); --field: rgba(255, 255, 255, .72); --bar-glass: rgba(255, 255, 255, .62);
+  --bg: #EEF1F6; --solid: #FFFFFF; --surface: rgba(255, 255, 255, .6); --surface-2: rgba(23, 32, 58, .07); --raise: #FFFFFF; --well: rgba(23, 32, 58, .06); --field: rgba(255, 255, 255, .72); --bar-glass: rgba(255, 255, 255, .76);
   --ink: #111318; --muted: #434A5A; --line: rgba(23, 32, 58, .1); --line-2: rgba(23, 32, 58, .24); --edge: rgba(255, 255, 255, .75);
   --accent: #0055CF; --accent-ink: #FFFFFF; --accent-soft: rgba(10, 108, 240, .13); --fill: linear-gradient(135deg, #0A6CF0, #5E5CE6); --hi: #F2A900;
   --danger: #B3261E; --ok: #0B7244; --switch: #1F9D55;
@@ -19,7 +19,7 @@
   --gap: 14px; --bar: 86px; --tabs: 0px; color-scheme: light;
 }
 :root[data-theme="dark"] {
-  --bg: #07080C; --solid: #1C202B; --surface: rgba(34, 38, 50, .58); --surface-2: rgba(255, 255, 255, .1); --raise: rgba(255, 255, 255, .18); --well: rgba(255, 255, 255, .07); --field: rgba(255, 255, 255, .08); --bar-glass: rgba(26, 29, 39, .62);
+  --bg: #07080C; --solid: #1C202B; --surface: rgba(34, 38, 50, .58); --surface-2: rgba(255, 255, 255, .1); --raise: rgba(255, 255, 255, .18); --well: rgba(255, 255, 255, .07); --field: rgba(255, 255, 255, .08); --bar-glass: rgba(26, 29, 39, .8);
   --ink: #F4F6FB; --muted: #B6BCCA; --line: rgba(255, 255, 255, .11); --line-2: rgba(255, 255, 255, .24); --edge: rgba(255, 255, 255, .13);
   --accent: #7DB8FF; --accent-ink: #06162E; --accent-soft: rgba(61, 155, 255, .22); --hi: #FFC94D;
   --danger: #FF8A80; --ok: #5BDC97; --switch: #2FB568;
