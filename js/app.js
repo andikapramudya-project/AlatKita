@@ -33,7 +33,6 @@ const L = {
   demo3: { id: 'Hasilnya satu file HTML yang bisa dibaca tanpa internet, atau EPUB untuk aplikasi e-book.', en: 'You get one HTML file that reads without internet, or an EPUB for e-book apps.' },
   demoTry: { id: 'Coba ganti tema dan ukuran huruf', en: 'Try the theme and text size' },
   ctaRead: { id: 'Buka Mode baca', en: 'Open reading mode' },
-  src: { id: 'Kode sumber', en: 'Source code' }, credit: { id: 'dibuat oleh', en: 'made by' },
   often: { id: 'Sering kamu pakai', en: 'You use these often' }, terms: { id: 'Pencarian terakhir', en: 'Recent searches' },
   install: { id: 'Pasang', en: 'Install' }, skip: { id: 'Lewati ke konten', en: 'Skip to content' },
   upd: { id: 'Versi baru sudah siap.', en: 'A new version is ready.' }, reload: { id: 'Muat ulang', en: 'Reload' },
@@ -240,8 +239,8 @@ function route() {
 function chrome() {
   $('#langLabel').textContent = getLang() === 'id' ? 'EN' : 'ID';
   $('#langBtn').setAttribute('aria-label', getLang() === 'id' ? 'Switch to English' : 'Ganti ke Bahasa Indonesia');
-  $('#srcLink').textContent = t(L.src); $('#installLabel').textContent = t(L.install); $('.skip').textContent = t(L.skip);
-  $('#credit').textContent = t(L.credit); $('#year').textContent = new Date().getFullYear();
+  $('#installLabel').textContent = t(L.install); $('.skip').textContent = t(L.skip);
+  $('#year').textContent = new Date().getFullYear();
   $('#rail').replaceChildren(h('a', { href: '#/', 'data-k': 'home', html: svg(ICO.home) }, t(L.home)), h('a', { href: '#/favorit', 'data-k': 'favorit', html: svg(ICO.star) }, t(L.fav)), h('hr'),
     ...GROUPS.map((g) => h('a', { href: '#/kategori/' + g.id, 'data-k': g.id, 'data-g': g.id, html: svg(g.icon) }, t(g.name), h('span', null, inGroup(g.id).length))));
   $('#tabs').replaceChildren(...TABS.map(([k, i, l]) => h('a', { href: '#/' + k, 'data-k': k, html: svg(i ? ICO[i] : I.search) }, t(l))));
