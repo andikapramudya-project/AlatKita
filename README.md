@@ -4,10 +4,10 @@
 
 <h1 align="center">AlatKita</h1>
 
-<p align="center">253 alat gratis untuk pekerjaan sehari-hari, langsung di browser, tanpa mengunggah file ke server.</p>
+<p align="center">260 alat gratis untuk pekerjaan sehari-hari, langsung di browser, tanpa mengunggah file ke server.</p>
 
 <p align="center">
-  <img alt="Jumlah alat: 253" src="https://img.shields.io/badge/alat-253-0a6cf0?style=flat-square">
+  <img alt="Jumlah alat: 260" src="https://img.shields.io/badge/alat-260-0a6cf0?style=flat-square">
   <img alt="Pemrosesan di perangkat" src="https://img.shields.io/badge/pemrosesan-di%20perangkat-1f9d55?style=flat-square">
   <img alt="PWA, bisa offline" src="https://img.shields.io/badge/PWA-bisa%20offline-5e5ce6?style=flat-square">
   <img alt="Bahasa Indonesia dan Inggris" src="https://img.shields.io/badge/bahasa-ID%20%7C%20EN-555?style=flat-square">
@@ -67,7 +67,7 @@ Antarmukanya bergaya *liquid glass* dengan mode terang dan gelap, dan dirancang 
 
 | Kategori | Jumlah |
 | --- | ---: |
-| PDF | 53 |
+| PDF | 60 |
 | Gambar & QR | 29 |
 | Audio & video | 25 |
 | Surat & dokumen | 23 |
@@ -79,14 +79,14 @@ Antarmukanya bergaya *liquid glass* dengan mode terang dan gelap, dan dirancang 
 | Siap cetak | 14 |
 | Data & developer | 18 |
 | Keamanan | 8 |
-| **Total** | **253** |
+| **Total** | **260** |
 
 <details>
 <summary><b>Lihat nama semua alat</b></summary>
 
 | Kategori | Alat |
 | --- | --- |
-| **PDF** (53) | Gabung PDF, Pisah PDF, Atur halaman, Putar PDF, Hapus halaman, Ambil halaman, Balik urutan, Sisipkan halaman kosong, Beberapa halaman per lembar, Potong PDF, Ubah ukuran halaman, Tanda tangan PDF, Tambah watermark, Nomor halaman, Tambah teks, Tambah gambar, Edit properti, Header & footer, Isi formulir, Tambah bookmark, Mode baca & EPUB, PDF ke Word, Gambar ke PDF, PDF ke gambar, PDF ke teks, PDF ke Excel, PDF ke PowerPoint, OCR PDF, Ambil gambar, Kompres PDF, PDF hitam putih, Ratakan PDF, Bandingkan PDF, Hapus metadata, Kunci PDF, Buka kunci PDF, Sensor PDF, Buat buklet, Gabung scan bolak-balik, Belah halaman ganda, Hapus halaman kosong, Tambah margin PDF, Cetak poster, Stempel PDF, Lampiran PDF, Hapus komentar, PDF ke gambar panjang, PDF ke Markdown, PDF mode gelap, Perbaiki PDF rusak, Info PDF, Pasang kop surat, Gandakan halaman |
+| **PDF** (60) | Gabung PDF, Pisah PDF, Atur halaman, Putar PDF, Hapus halaman, Ambil halaman, Balik urutan, Sisipkan halaman kosong, Beberapa halaman per lembar, Potong PDF, Ubah ukuran halaman, Tanda tangan PDF, Tambah watermark, Nomor halaman, Tambah teks, Tambah gambar, Edit properti, Header & footer, Isi formulir, Tambah bookmark, Mode baca & EPUB, PDF ke Word, Gambar ke PDF, PDF ke gambar, PDF ke teks, PDF ke Excel, PDF ke PowerPoint, OCR PDF, Ambil gambar, Kompres PDF, PDF hitam putih, Ratakan PDF, Bandingkan PDF, Hapus metadata, Kunci PDF, Buka kunci PDF, Sensor PDF, Buat buklet, Gabung scan bolak-balik, Belah halaman ganda, Hapus halaman kosong, Tambah margin PDF, Cetak poster, Stempel PDF, Lampiran PDF, Hapus komentar, PDF ke gambar panjang, PDF ke Markdown, PDF mode gelap, Perbaiki PDF rusak, Info PDF, Pasang kop surat, Gandakan halaman, Scan dokumen, Word ke PDF, Excel ke PDF, Luruskan scan PDF, Cari di banyak PDF, PDF jadi gambar (anti salin), Atur warna PDF |
 | **Gambar & QR** (29) | Kompres foto, Ubah ukuran foto, Konversi gambar, Putar & balik foto, Watermark foto, Atur cahaya & warna, Efek foto, Hapus latar polos, Bersihkan tanda tangan, Foto bulat & bentuk, Bingkai tangkapan layar, Hapus lokasi foto, Kolase foto, Foto jadi GIF, Potong foto, Pas foto, Sensor foto, Potong foto grid, Buat meme, Palet warna dari foto, Favicon & ikon situs, Buat kode QR, Baca QR & barcode, Buat barcode, Cetak KTP & kartu, Foto profil tanpa terpotong, Tanggal & lokasi di foto, Ubah DPI foto, Stiker WhatsApp |
 | **Audio & video** (25) | Kompres video, Potong video, Ubah bentuk video, Konversi video, Video ke MP3, Suara video, Kecepatan video, Putar video, Teks di video, Filter video, Video ke GIF, Ambil gambar dari video, Gabung video, Foto jadi video, Potong audio, Konversi audio, Tempo & nada audio, Efek audio, Gabung audio, Rekam suara, Rekam layar & kamera, Teleprompter, Geser subtitle, Suara tidur & nada, Metronom |
 | **Surat & dokumen** (23) | Surat lamaran kerja, Buat CV, Invoice & penawaran, Kwitansi, Slip gaji, Surat izin sekolah, Surat izin & cuti kerja, Surat pengunduran diri, Surat kuasa, Surat pernyataan, Surat keterangan kerja, Surat undangan resmi, Perjanjian sewa, Perjanjian utang piutang, Perjanjian jual beli, Surat rekomendasi, Surat pengaduan, Notulen rapat, Berita acara serah terima, Tanda terima, Surat tugas, Surat izin orang tua, Surat peringatan (SP) |

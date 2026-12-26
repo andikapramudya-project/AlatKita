@@ -14,8 +14,8 @@ const L = {
   keepEditing: { id: 'Kembali ke pengaturan', en: 'Back to settings' },
 };
 
-function accepts(file, accept) {
-  return accept.split(',').some((a) => {
+export function accepts(file, accept) {
+  return !accept || accept.split(',').some((a) => {
     a = a.trim().toLowerCase(); if (a === '*/*') return true;
     if (a.startsWith('.')) return file.name.toLowerCase().endsWith(a);
     if (a.endsWith('/*')) return file.type.startsWith(a.slice(0, -1));
@@ -41,6 +41,7 @@ export function dropzone({ accept, multiple, onFiles, label, sub, compact }) {
   el.addEventListener('click', (e) => { if (e.target !== input) input.click(); });
   el.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); input.click(); } });
   input.addEventListener('change', () => { take(input.files); input.value = ''; });
+  Object.assign(el, { take, accept, multiple: !!multiple });
   el.addEventListener('dragover', (e) => { e.preventDefault(); el.classList.add('over'); });
   el.addEventListener('dragleave', () => el.classList.remove('over'));
   el.addEventListener('drop', (e) => { e.preventDefault(); el.classList.remove('over'); take(e.dataTransfer.files); });
