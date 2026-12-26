@@ -15,7 +15,7 @@
 </p>
 
 <p align="center">
-  <a href="https://alatkita-docs.vercel.app/"><b>Buka AlatKita</b></a>
+  <a href="https://alat-kita.vercel.app/"><b>Buka AlatKita</b></a>
 </p>
 
 <p align="center">
@@ -130,7 +130,7 @@ Lalu buka <http://localhost:8000>.
 
 ## Deploy
 
-Situs tayang di <https://alatkita-docs.vercel.app/>, di-hosting di [Vercel](https://vercel.com) dari cabang `main`. Pengaturan proyeknya:
+Situs tayang di <https://alat-kita.vercel.app/>, di-hosting di [Vercel](https://vercel.com) dari cabang `main`. Pengaturan proyeknya:
 
 | Pengaturan | Nilai |
 | --- | --- |
