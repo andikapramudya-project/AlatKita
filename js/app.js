@@ -1,8 +1,12 @@
 import { h, t, $, svg, I, getLang, setLang, LS, handoff, reportError, toast } from './core.js';
+import { accepts } from './ui.js';
 import { TOOLS, CATS, GROUPS, POPULAR, byId, groupOf, find } from './tools.js';
 
 const app = $('#app');
 const L = {
+  dropAny: { id: 'Lepaskan file di mana saja', en: 'Drop the file anywhere' },
+  someLeft: { id: 'Tidak dipakai di alat ini: ', en: 'Not used by this tool: ' },
+  wrongFile: { id: 'Jenis file ini tidak didukung di alat ini: ', en: 'This tool does not accept this file type: ' },
   h1: { id: 'Mau mengerjakan apa hari ini?', en: 'What do you need to get done?' },
   lede: { id: '{n} alat gratis untuk pekerjaan sehari-hari. File diproses di perangkatmu, tidak pernah diunggah.', en: '{n} free tools for everyday work. Files are processed on your device and never uploaded.' },
   open: { id: 'Buka file', en: 'Open a file' },
@@ -233,9 +237,65 @@ function renderHome() {
   wall.addEventListener('dragleave', () => wall.classList.remove('over'));
   wall.addEventListener('drop', (e) => { e.preventDefault(); wall.classList.remove('over'); take(e.dataTransfer.files); });
   draw('');
+  wall.take = take;
   app.replaceChildren(h('div', { class: 'wrap' }, wall, picked, body));
   document.title = t(L.title);
+  if (waiting) { const f = waiting; waiting = null; take(f); }
 }
+
+/* A file dragged in from the file manager can be let go anywhere on the page. */
+let waiting = null, ownDrag = false, veilTimer = 0;
+const veil = $('#veil'), unveil = () => veil.classList.remove('on');
+const carriesFiles = (e) => !ownDrag && e.dataTransfer?.types.includes('Files');
+/** Places on this page that take files, best first: drop zones, file fields, then fields hidden behind a button. */
+function takers(at) {
+  const shown = (el) => !el.closest('[hidden]') && el.getClientRects().length > 0;
+  const zones = [...app.querySelectorAll('.drop')].filter(shown);
+  const fields = [...app.querySelectorAll('input[type=file]')].filter((i) => !i.closest('.drop'));
+  const list = [...zones, ...fields.filter((i) => !i.classList.contains('sr') && shown(i)), ...fields.filter((i) => i.classList.contains('sr') && i.parentElement && shown(i.parentElement))];
+  const under = at?.closest?.('.field')?.querySelector('input[type=file]');
+  return under ? [under, ...list.filter((x) => x !== under)] : list;
+}
+function give(target, files) {
+  if (target.take) return target.take(files);
+  const dt = new DataTransfer(); files.forEach((f) => dt.items.add(f)); target.files = dt.files;
+  target.dispatchEvent(new Event('change', { bubbles: true }));
+}
+function receive(files, at) {
+  const wall = app.querySelector('.wall'); if (wall) return wall.take(files);
+  const targets = takers(at);
+  let left = files;
+  for (const target of targets) {
+    const ok = left.filter((f) => accepts(f, target.accept)); if (!ok.length) continue;
+    const now = target.multiple ? ok : ok.slice(0, 1);
+    give(target, now); left = left.filter((f) => !now.includes(f));
+    if (!left.length) return;
+  }
+  if (left.length < files.length) return toast(t(L.someLeft) + left.map((f) => f.name).join(', '));
+  const tool = byId(location.hash.replace(/^#\/?/, '').split(/[/?#]/)[0]);
+  if (tool?.accept) {
+    // The tool already shows a file or a result: start it again with the new one
+    const ok = files.filter((f) => accepts(f, tool.accept));
+    if (!ok.length) return toast(t(L.wrongFile) + files.map((f) => f.name).join(', '), true);
+    handoff.files = ok; return window.dispatchEvent(new HashChangeEvent('hashchange'));
+  }
+  if (targets.length) return toast(t(L.wrongFile) + files.map((f) => f.name).join(', '), true);
+  // Nothing here takes files: offer the tools that do, on the home page
+  waiting = files; location.hash = '#/';
+}
+addEventListener('dragstart', () => { ownDrag = true; });
+addEventListener('dragend', () => { ownDrag = false; });
+addEventListener('dragover', (e) => {
+  if (!carriesFiles(e)) return;
+  e.preventDefault(); veil.firstElementChild.textContent = t(L.dropAny); veil.classList.add('on');
+  clearTimeout(veilTimer); veilTimer = setTimeout(unveil, 400); // dragover repeats while the file is over the page
+});
+addEventListener('dragleave', (e) => { if (!e.relatedTarget) unveil(); });
+addEventListener('drop', (e) => {
+  if (!carriesFiles(e)) return;
+  unveil(); if (e.defaultPrevented) return; // a drop zone already took it
+  e.preventDefault(); receive([...e.dataTransfer.files], e.target);
+});
 
 const head = (title, sub, ...rest) => h('header', { class: 'page-head' }, h('h1', null, title), sub && h('p', null, sub), ...rest);
 const page = (title, ...kids) => { app.replaceChildren(h('div', { class: 'wrap' }, ...kids)); document.title = `${title} | AlatKita`; };

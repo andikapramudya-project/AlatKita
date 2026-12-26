@@ -161,6 +161,19 @@ add('pdf', 'pdfplus', { cat: 'optimize', accept: PDF }, `
 pdfgelap|moon|PDF mode gelap|Dark mode PDF|Balik warna halaman agar nyaman dibaca malam hari.|Invert page colours for reading at night.|dark invert malam sepia
 pdfperbaiki|wand|Perbaiki PDF rusak|Repair PDF|Pulihkan PDF yang tidak bisa dibuka.|Recover a PDF that will not open.|repair corrupt rusak error
 pdfinfo|info|Info PDF|PDF info|Lihat ukuran kertas, jumlah kata, pembuat, dan rincian lain.|See page size, word count, creator and more.|detail ukuran jumlah kata`);
+add('pdf', 'pdfbaru', { cat: 'convert', accept: 'image/*,.heic,.heif', multiple: true }, `
+pdfscan|img2pdf|Scan dokumen|Scan documents|Foto dokumen dengan kamera, luruskan, lalu jadikan PDF.|Photograph documents, straighten them and make a PDF.|scan scanner kamera foto ktp ijazah camscanner`);
+add('pdf', 'pdfbaru', { cat: 'convert', accept: '.docx,.txt,.md,text/plain,application/vnd.openxmlformats-officedocument.wordprocessingml.document' }, `
+wordpdf|word|Word ke PDF|Word to PDF|Ubah file DOCX, TXT, atau Markdown menjadi PDF.|Turn DOCX, TXT or Markdown files into PDF.|docx doc txt markdown teks konversi`);
+add('pdf', 'pdfbaru', { cat: 'convert', accept: '.xlsx,.csv,.tsv,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }, `
+excelpdf|sheet|Excel ke PDF|Excel to PDF|Ubah tabel Excel atau CSV menjadi PDF.|Turn Excel or CSV tables into PDF.|xlsx csv tabel spreadsheet konversi`);
+add('pdf', 'pdfbaru', { cat: 'edit', accept: PDF }, `
+pdflurus|crop|Luruskan scan PDF|Straighten scans|Tegakkan halaman hasil scan yang miring secara otomatis.|Fix tilted scanned pages automatically.|deskew miring scan lurus`);
+add('pdf', 'pdfbaru', { cat: 'optimize', accept: PDF, multiple: true }, `
+pdfcari|info|Cari di banyak PDF|Search in PDFs|Temukan kata di beberapa PDF sekaligus.|Find words across several PDFs at once.|search find temukan kata dokumen`);
+add('pdf', 'pdfplus', { cat: 'optimize', accept: PDF }, `
+pdfraster|images|PDF jadi gambar (anti salin)|Rasterize PDF|Buat teks PDF tidak mudah disalin atau diedit.|Make PDF text hard to copy or edit.|rasterize flatten anti copy kunci
+pdfwarna|sun|Atur warna PDF|Adjust PDF colours|Ubah kecerahan, kontras, dan saturasi halaman.|Change brightness, contrast and saturation.|brightness contrast terang gelap scan pudar`);
 add('gambar', 'gambar', { accept: IMGS, multiple: true }, `
 imgkompres|compress|Kompres foto|Compress images|Kecilkan ukuran foto, bisa sampai batas KB tertentu.|Make photos smaller, down to a KB limit you set.|perkecil kecilkan 200kb 100kb 500kb ukuran file cpns upload jpg
 imgukuran|resize|Ubah ukuran foto|Resize images|Ganti ukuran piksel, termasuk ukuran Instagram dan YouTube.|Change pixel size, with Instagram and YouTube presets.|resize pixel instagram story thumbnail dimensi

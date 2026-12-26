@@ -3,7 +3,7 @@
 import { pdfLib, JSZip, winAnsiSafe, openPreview, renderPage, reportError } from './core.js';
 import { h, _, controls, dlButtons } from './kit.js';
 
-const PAGE = { a4: [595.28, 841.89], f4: [609.45, 935.43], letter: [612, 792] };
+const PAGE = { a4: [595.28, 841.89], f4: [609.45, 935.43], letter: [612, 792], a4l: [841.89, 595.28] };
 
 export async function toPDF(blocks, { page = 'a4', margin = 68, serif = true, size = 11.5, title } = {}) {
   const { PDFDocument, StandardFonts, rgb } = await pdfLib(); const doc = await PDFDocument.create(); if (title) doc.setTitle(title); doc.setCreator('AlatKita'); doc.setProducer('AlatKita');
@@ -19,6 +19,10 @@ export async function toPDF(blocks, { page = 'a4', margin = 68, serif = true, si
       L.forEach((s, i) => { room(lh); if (b.align === 'justify' && i < L.length - 1 && s.includes(' ') && f.widthOfTextAtSize(s, z) > (cw - ind) * .75) { const ws = s.split(' '), sp = (cw - ind - ws.reduce((a, w) => a + f.widthOfTextAtSize(w, z), 0)) / (ws.length - 1); let x = margin + ind; for (const w of ws) { put(w, x, y - z, f, z); x += f.widthOfTextAtSize(w, z) + sp; } } else put(s, margin + ind, y - z, f, z, b.align, cw - ind); if (b.u) { const t = f.widthOfTextAtSize(s, z), x = b.align === 'center' ? margin + (cw - t) / 2 : margin; pg.drawLine({ start: { x, y: y - z - 2 }, end: { x: x + t, y: y - z - 2 }, thickness: .8, color: ink }); } y -= lh; }); y -= b.gap ?? 6; continue;
     }
     if (b.kv) { const z = size, lh = z * 1.42, kw = b.w || Math.min(170, Math.max(...b.kv.map(([k]) => R.widthOfTextAtSize(winAnsiSafe(k), z))) + 14); for (const [k, v] of b.kv) { const L = wrap(v || '-', R, z, cw - kw - 12); L.forEach((s, i) => { room(lh); if (!i) { put(winAnsiSafe(k), margin, y - z, R, z); put(':', margin + kw, y - z, R, z); } put(s, margin + kw + 10, y - z, R, z); y -= lh; }); } y -= 8; continue; }
+    if (b.img) {
+      const im = await doc.embedJpg(b.img), k = Math.min(1, cw / b.w, (H - margin * 2) / b.h), w = b.w * k, hh = b.h * k;
+      room(hh); pg.drawImage(im, { x: margin + (b.align === 'right' ? cw - w : b.align === 'center' ? (cw - w) / 2 : 0), y: y - hh, width: w, height: hh }); y -= hh + 8; continue;
+    }
     if (b.table) {
       const { head, rows, widths, align = [], foot } = b.table, z = size - 1.5, lh = z * 1.35, tot = widths.reduce((a, c) => a + c, 0), ws = widths.map((x) => x / tot * cw); const line = (cells, f, bg) => { const L = cells.map((c, i) => wrap(c, f, z, ws[i] - 12)), hh = Math.max(...L.map((l) => l.length)) * lh + 9; room(hh); if (bg) pg.drawRectangle({ x: margin, y: y - hh, width: cw, height: hh, color: rgb(.93, .945, .975) }); let x = margin; L.forEach((l, i) => { l.forEach((s, k) => put(s, x + 6, y - 5 - z - k * lh + 1, f, z, align[i], ws[i] - 12)); x += ws[i]; }); pg.drawLine({ start: { x: margin, y: y - hh }, end: { x: W - margin, y: y - hh }, thickness: .6, color: soft }); y -= hh; }; if (head) line(head, B, true); rows.forEach((r) => line(r, R)); (foot || []).forEach((r) => line(r, B)); y -= 10; continue;
     }

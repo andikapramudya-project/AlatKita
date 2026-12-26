@@ -66,6 +66,20 @@ img, canvas { display: block; max-width: 100%; }
 @media (pointer: coarse) { .glow { width: 280px; height: 280px; margin: -140px 0 0 -140px; } }
 @media (prefers-reduced-motion: reduce), (prefers-reduced-transparency: reduce), (prefers-contrast: more), print { .glow { display: none; } }
 
+/* Shown while a file is dragged over the page */
+.veil { position: fixed; inset: 10px; z-index: 70; display: grid; place-items: center; border: 2px dashed var(--accent); border-radius: 30px; background: color-mix(in srgb, var(--bg) 62%, transparent); pointer-events: none; opacity: 0; visibility: hidden; transition: opacity .22s ease, visibility .22s; }
+.veil.on { opacity: 1; visibility: visible; }
+.veil p { margin: 0 16px; padding: 14px 24px; border-radius: 30px; background: var(--solid); box-shadow: var(--lift); font-weight: 700; text-align: center; }
+
+/* Scan with the camera, search in PDFs */
+.scanbar { display: flex; margin-bottom: 12px; } .scanbar .btn { flex: 1; }
+.scans { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 16px; margin-bottom: 12px; }
+.scan { margin: 0; } .scan figcaption { display: flex; align-items: center; gap: 8px; margin-top: 16px; } .scan figcaption b { flex: 1; } .scan figcaption .btn { min-height: 44px; }
+.quad { position: relative; margin: 14px 14px 0; } .quad canvas { display: block; width: 100%; height: auto; border-radius: 6px; }
+.quad svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; } .quad polygon { fill: rgba(10, 132, 255, .14); stroke: var(--accent); stroke-width: 2; vector-effect: non-scaling-stroke; }
+.quad .dot { position: absolute; width: 44px; height: 44px; margin: -22px 0 0 -22px; padding: 0; border: 0; background: radial-gradient(circle, var(--accent) 0 9px, #fff 10px 12px, transparent 13px); touch-action: none; cursor: grab; }
+.hits { list-style: none; margin: 0; padding: 0; } .hits li { display: grid; gap: 2px; padding: 10px 0; border-bottom: 1px solid var(--line); overflow-wrap: anywhere; } .hits mark { background: var(--accent-soft); color: inherit; }
+
 /* Search results */
 .list li.on { background: var(--accent-soft); border-radius: 16px; border-bottom-color: transparent; }
 .list mark { background: none; color: var(--accent); }

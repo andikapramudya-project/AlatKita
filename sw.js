@@ -1,5 +1,5 @@
 // Offline cache. Bump VERSION whenever any file changes, otherwise returning visitors keep the old site.
-const VERSION = 'alatkita-v8';
+const VERSION = 'alatkita-v9';
 // Large engines (video, HEIC, OCR, qpdf, QR reader) are cached the first time a tool uses them.
 const FILES = [
   './',
@@ -61,6 +61,7 @@ const FILES = [
   'js/tools/pdf2ppt.js',
   'js/tools/pdf2text.js',
   'js/tools/pdf2word.js',
+  'js/tools/pdfbaru.js',
   'js/tools/pdfplus.js',
   'js/tools/protect.js',
   'js/tools/qr.js',
