@@ -68,23 +68,92 @@ function star(tool) {
   b.addEventListener('click', () => { const f = saved(FAV); LS.set(FAV, JSON.stringify(f.includes(tool.id) ? f.filter((x) => x !== tool.id) : [...f, tool.id])); draw(); });
   draw(); return b;
 }
-const list = (tools) => h('ul', { class: 'list' }, tools.map((x) => h('li', null,
-  h('a', { class: 'tool', href: '#/' + x.id, 'data-g': x.group, html: svg(x.icon) }, h('b', null, t(x.name)), h('span', null, t(x.desc))), star(x))));
+const row = (x) => h('li', null, h('a', { class: 'tool', href: '#/' + x.id, 'data-g': x.group, html: svg(x.icon) }, h('b', null, t(x.name)), h('span', null, t(x.desc))), star(x));
+const list = (tools) => h('ul', { class: 'list' }, tools.map(row));
 const tiles = (tools) => h('div', { class: 'tiles' }, tools.map((x) => h('a', { class: 'tile', href: '#/' + x.id, 'data-g': x.group, html: svg(x.icon) }, h('span', null, t(x.name)))));
 const inGroup = (g) => TOOLS.filter((x) => x.group === g);
 
-function searchBox(cls, onInput, value = '') {
-  const input = h('input', { type: 'search', placeholder: t(L.search), 'aria-label': t(L.findT), value, autocomplete: 'off', enterkeyhint: 'search' });
-  input.addEventListener('input', () => onInput(input.value.trim()));
-  input.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); const r = find(input.value, lift()); if (r.length === 1) location.hash = '#/' + r[0].id; else input.blur(); } });
-  return { input, el: h('div', { class: 'search ' + cls, html: svg(I.search) }, input) };
-}
-function results(q) {
-  const r = find(q, lift());
-  return r.length ? h('section', { class: 'block', 'aria-live': 'polite' }, h('h2', null, t(L.results, { n: r.length, q })), list(r.slice(0, 40)))
-    : h('div', { class: 'empty', 'aria-live': 'polite' }, h('p', null, t(L.none, { q })), h('a', { class: 'btn', href: '#/kategori' }, t(L.seeAll)));
+const still = matchMedia('(prefers-reduced-motion: reduce)');
+const fine = matchMedia('(hover: hover) and (pointer: fine)');
+const EASE = 'cubic-bezier(.2, .7, .2, 1)';
+/** The result list on screen, so any search box can drive it with the keyboard. */
+let live = null;
+
+/** Bold the typed words inside a tool name. */
+function marked(name, q) {
+  const low = name.toLowerCase(), hit = new Array(name.length).fill(false);
+  for (const w of q.toLowerCase().split(/\s+/).filter((x) => x.length > 1)) for (let i = low.indexOf(w); i >= 0; i = low.indexOf(w, i + w.length)) hit.fill(true, i, i + w.length);
+  const out = [];
+  for (let i = 0, j; i < name.length; i = j) { for (j = i + 1; j < name.length && hit[j] === hit[i]; j++); const part = name.slice(i, j); out.push(hit[i] ? h('mark', null, part) : part); }
+  return out;
 }
 
+/** Results that change in place: rows that stay are kept and glide to their new spot, so typing never flashes. */
+function liveResults() {
+  const rows = new Map(), title = h('h2'), ul = h('ul', { class: 'list' }), none = h('p'), nothing = h('div', { class: 'empty' }, none, h('a', { class: 'btn', href: '#/kategori' }, t(L.seeAll)));
+  const el = h('section', { class: 'block found', 'aria-live': 'polite' }, title, ul, nothing);
+  let shown = [], at = 0;
+  const select = (i, scroll) => {
+    at = Math.max(0, Math.min(i, shown.length - 1));
+    shown.forEach((x, k) => rows.get(x.id).classList.toggle('on', k === at && fine.matches));
+    if (scroll) rows.get(shown[at]?.id)?.scrollIntoView({ block: 'nearest' });
+  };
+  const update = (q) => {
+    const all = find(q, lift()); shown = all.slice(0, 40);
+    const move = el.isConnected && !still.matches;
+    const before = new Map(move ? [...ul.children].slice(0, 16).map((li) => [li, li.getBoundingClientRect()]) : []);
+    const next = shown.map((x) => {
+      let li = rows.get(x.id);
+      if (!li) rows.set(x.id, (li = row(x)));
+      li.querySelector('b').replaceChildren(...marked(t(x.name), q));
+      return li;
+    });
+    const fresh = move ? next.filter((li) => !li.isConnected) : [];
+    ul.replaceChildren(...next);
+    for (const li of next.slice(0, 16)) {
+      const was = before.get(li); if (!was) continue;
+      const now = li.getBoundingClientRect(), dx = was.left - now.left, dy = was.top - now.top;
+      if (dx || dy) li.animate([{ transform: `translate(${dx}px, ${dy}px)` }, { transform: 'none' }], { duration: 240, easing: EASE });
+    }
+    for (const li of fresh.slice(0, 16)) li.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 200, easing: 'ease-out' });
+    title.textContent = t(L.results, { n: all.length, q }); none.textContent = t(L.none, { q });
+    title.hidden = ul.hidden = !shown.length; nothing.hidden = !!shown.length;
+    select(0);
+  };
+  const key = (e) => {
+    if (!el.isConnected || !shown.length) return false;
+    if (e.key === 'ArrowDown') select(at + 1, true);
+    else if (e.key === 'ArrowUp') select(at - 1, true);
+    else if (e.key === 'Enter' && (fine.matches || shown.length === 1)) location.hash = '#/' + shown[at].id;
+    else return false;
+    e.preventDefault(); return true;
+  };
+  return { el, update, key };
+}
+/** Put results (or the given idle content) into a container. Returns a function to call with each new query. */
+function searchInto(body, idle) {
+  const res = liveResults();
+  return (q) => {
+    lastQ = q; body.classList.toggle('searching', !!q);
+    if (!q) return body.replaceChildren(...idle());
+    res.update(q); live = res;
+    if (!res.el.isConnected) { body.replaceChildren(res.el); if (!still.matches) res.el.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 180 }); }
+  };
+}
+
+function searchBox(cls, onInput, value = '') {
+  const input = h('input', { type: 'search', placeholder: t(L.search), 'aria-label': t(L.findT), value, autocomplete: 'off', autocapitalize: 'off', spellcheck: 'false', enterkeyhint: 'search' });
+  let frame = 0;
+  const flush = () => { cancelAnimationFrame(frame); frame = 0; onInput(input.value.trim()); };
+  input.addEventListener('input', () => { cancelAnimationFrame(frame); frame = requestAnimationFrame(flush); });
+  input.addEventListener('keydown', (e) => {
+    if (e.isComposing) return;
+    if (e.key === 'Escape' && input.value) { e.preventDefault(); input.value = ''; return flush(); }
+    if (frame) flush();
+    if (!live?.key(e) && e.key === 'Enter') { e.preventDefault(); input.blur(); }
+  });
+  return { input, el: h('div', { class: 'search ' + cls, html: svg(I.search) }, input) };
+}
 /** Does this tool open every one of these files? */
 function opens(tool, files) {
   if (!tool.accept || (files.length > 1 && !tool.multiple)) return false;
@@ -128,17 +197,19 @@ function index() {
 
 function renderHome() {
   const body = h('div'), picked = h('div'), fileIn = h('input', { type: 'file', multiple: true, class: 'sr', tabindex: '-1', 'aria-hidden': 'true' });
-  const draw = (q) => {
-    lastQ = q; if (q) return body.replaceChildren(results(q));
+  const idle = () => {
     const rec = saved(RECENT).slice(0, 4).map(byId), fav = saved(FAV).slice(0, 8).map(byId);
-    body.replaceChildren(...[
+    return [
       fav.length && h('section', { class: 'block' }, h('div', { class: 'block-head' }, h('h2', null, t(L.fav)), fav.length === 8 && h('a', { href: '#/favorit' }, t(L.favT))), tiles(fav)),
       rec.length && h('section', { class: 'block' }, h('div', { class: 'block-head' }, h('h2', null, t(L.recent)), h('button', { class: 'linkbtn', type: 'button', onclick: () => { LS.set(RECENT, '[]'); draw(''); } }, t(L.clearRecent))), tiles(rec)),
       h('section', { class: 'block' }, h('h2', null, t(L.popular)), tiles(suggested().filter((x) => !rec.includes(x) && !fav.includes(x)))),
       h('section', { class: 'block' }, h('h2', null, t(L.cats)), index()),
-    ].filter(Boolean));
+    ].filter(Boolean);
   };
+  const draw = searchInto(body, idle);
   const s = searchBox('lg', draw);
+  // On a phone the keyboard covers half the screen: bring the box to the top so results have room
+  s.input.addEventListener('focus', () => { if (!fine.matches) window.scrollTo({ top: s.el.getBoundingClientRect().top + scrollY - 84, behavior: still.matches ? 'auto' : 'smooth' }); });
   const take = (files) => {
     files = [...files]; if (!files.length) return;
     handoff.files = files;
@@ -181,10 +252,15 @@ function searchIdle(redraw, pick) {
     block(t(L.popular), tiles(rest)),
   ].filter(Boolean);
 }
+let pageSearch = null;
 function renderSearch() {
-  const body = h('div'), draw = (q) => { lastQ = q; body.replaceChildren(...(q ? [results(q)] : searchIdle(() => draw(''), (x) => { s.input.value = x; draw(x); }))); };
-  const s = searchBox('', draw, lastQ); draw(lastQ);
-  page(t(L.findT), head(t(L.findT), null, s.el), body); s.input.focus({ preventScroll: true });
+  const body = h('div'), top = $('#topSearch input');
+  const show = searchInto(body, () => searchIdle(() => show(''), (x) => { s.input.value = x; if (top) top.value = x; show(x); }));
+  const s = searchBox('', show, lastQ); pageSearch = (q) => { s.input.value = q; show(q); };
+  const header = head(t(L.findT), null, s.el); header.classList.add('find-head');
+  page(t(L.findT), header, body); show(lastQ);
+  // On wide screens the box in the top bar keeps the cursor
+  if (document.activeElement !== top) (top?.offsetParent ? top : s.input).focus({ preventScroll: true });
 }
 let lastQ = '';
 function renderFav() {
@@ -211,29 +287,42 @@ async function renderTool(tool) {
 }
 
 const TABS = [['', 'home', L.home], ['kategori', 'grid', L.cat], ['cari', null, L.find], ['favorit', 'star', L.fav]];
-let here = null, cameFrom = null;
-function route() {
+let here = null, cameFrom = null, turn = 0;
+// Going back returns to where you were reading
+history.scrollRestoration = 'manual';
+const spots = new Map(); let spot = null;
+addEventListener('scroll', () => { if (spot) spots.set(spot, scrollY); }, { passive: true });
+
+async function route() {
   const [a, b] = location.hash.replace(/^#\/?/, '').split(/[?#]/)[0].split('/');
   const tool = a && byId(a), g = a === 'kategori' && b && groupOf(b);
+  const mine = ++turn, first = !app.childElementCount;
+  // Fetch the tool's code first, so the page arrives whole instead of filling in afterwards
+  if (tool) await Promise.race([import(`./tools/${tool.module || tool.id}.js`).catch(() => {}), new Promise((done) => setTimeout(done, 350))]);
+  if (mine !== turn) return;
+  const again = here === a && !b;
   cameFrom = here; here = a;
-  const go = () => {
-    document.body.classList.toggle('in-tool', !!tool);
-    if (tool) renderTool(tool);
-    else if (g) renderGroup(g);
-    else if (a === 'kategori') page(t(L.cats), head(t(L.cats), t(L.n, { n: TOOLS.length })), h('section', { class: 'block' }, index()));
-    else if (a === 'cari') renderSearch();
-    else if (a === 'favorit') renderFav();
-    else renderHome();
-    const cur = tool ? tool.group : g?.id, tab = TABS.some((x) => x[0] === a) ? a : tool ? null : '';
-    $('#rail').querySelectorAll('a').forEach((x) => (x.dataset.k === (cur || (tool ? null : a || 'home')) ? x.setAttribute('aria-current', 'page') : x.removeAttribute('aria-current')));
-    $('#tabs').querySelectorAll('a').forEach((x) => (x.dataset.k === tab ? x.setAttribute('aria-current', 'page') : x.removeAttribute('aria-current')));
-    if (tab !== null) $('#tabs').style.setProperty('--i', TABS.findIndex((x) => x[0] === tab));
-    $('#topSearch').classList.toggle('off', !a);
-    window.scrollTo({ top: 0, behavior: 'instant' });
-  };
-  // Typing on the search page must not be interrupted by an animation
-  if (a !== 'cari' && document.startViewTransition && !matchMedia('(prefers-reduced-motion: reduce)').matches && app.childElementCount) document.startViewTransition(go).ready.catch(() => {}); // rejects when a newer navigation replaces it
-  else go();
+  const back = history.state?.spot, y = back ? spots.get(back) || 0 : 0;
+  spot = null;
+  if (!back) history.replaceState({ spot: Date.now().toString(36) + Math.random().toString(36).slice(2, 6) }, '');
+  document.body.classList.toggle('in-tool', !!tool);
+  live = null; pageSearch = null;
+  const top = $('#topSearch input'); if (top && a !== 'cari') { top.value = ''; top.blur(); }
+  if (tool) renderTool(tool);
+  else if (g) renderGroup(g);
+  else if (a === 'kategori') page(t(L.cats), head(t(L.cats), t(L.n, { n: TOOLS.length })), h('section', { class: 'block' }, index()));
+  else if (a === 'cari') renderSearch();
+  else if (a === 'favorit') renderFav();
+  else renderHome();
+  const cur = tool ? tool.group : g?.id, tab = TABS.some((x) => x[0] === a) ? a : tool ? null : '';
+  $('#rail').querySelectorAll('a').forEach((x) => (x.dataset.k === (cur || (tool ? null : a || 'home')) ? x.setAttribute('aria-current', 'page') : x.removeAttribute('aria-current')));
+  $('#tabs').querySelectorAll('a').forEach((x) => (x.dataset.k === tab ? x.setAttribute('aria-current', 'page') : x.removeAttribute('aria-current')));
+  if (tab !== null) $('#tabs').style.setProperty('--i', TABS.findIndex((x) => x[0] === tab));
+  $('#topSearch').classList.toggle('off', !a);
+  window.scrollTo({ top: y, behavior: 'instant' });
+  spot = history.state?.spot;
+  // Only the page fades in; the bars stay still. Tool pages don't slide, or their fixed main button would move too.
+  if (!first && !still.matches && !(again && a === 'cari')) app.firstElementChild?.animate(tool ? [{ opacity: 0 }, { opacity: 1 }] : [{ opacity: 0, transform: 'translateY(10px)' }, { opacity: 1, transform: 'none' }], { duration: 280, easing: EASE });
 }
 
 function chrome() {
@@ -244,8 +333,8 @@ function chrome() {
   $('#rail').replaceChildren(h('a', { href: '#/', 'data-k': 'home', html: svg(ICO.home) }, t(L.home)), h('a', { href: '#/favorit', 'data-k': 'favorit', html: svg(ICO.star) }, t(L.fav)), h('hr'),
     ...GROUPS.map((g) => h('a', { href: '#/kategori/' + g.id, 'data-k': g.id, 'data-g': g.id, html: svg(g.icon) }, t(g.name), h('span', null, inGroup(g.id).length))));
   $('#tabs').replaceChildren(...TABS.map(([k, i, l]) => h('a', { href: '#/' + k, 'data-k': k, html: svg(i ? ICO[i] : I.search) }, t(l))));
-  const s = searchBox('', (q) => { lastQ = q; if (location.hash === '#/cari') { const x = $('#app .search input'); if (x) { x.value = q; x.dispatchEvent(new Event('input')); } } });
-  s.input.addEventListener('focus', () => { s.input.value = ''; location.hash = '#/cari'; });
+  const s = searchBox('', (q) => { lastQ = q; if (pageSearch) pageSearch(q); else if (q) location.hash = '#/cari'; });
+  s.input.addEventListener('focus', () => { if (location.hash !== '#/cari') { lastQ = s.input.value.trim(); location.hash = '#/cari'; } });
   $('#topSearch').replaceChildren(...s.el.childNodes);
 }
 
@@ -261,7 +350,7 @@ document.addEventListener('input', (e) => { if (e.target.type === 'range') fill(
 new MutationObserver((ms) => { for (const m of ms) for (const n of m.addedNodes) if (n.nodeType === 1) { if (n.type === 'range') fill(n); else n.querySelectorAll('input[type="range"]').forEach(fill); } }).observe(app, { childList: true, subtree: true });
 
 document.addEventListener('keydown', (e) => {
-  if (e.key === '/' && !/input|textarea|select/i.test(document.activeElement.tagName)) { e.preventDefault(); const s = $('#app .wall input'); if (s) s.focus(); else location.hash = '#/cari'; }
+  if (e.key === '/' && !/input|textarea|select/i.test(document.activeElement.tagName)) { e.preventDefault(); const s = [$('#app .wall input'), $('#topSearch input'), $('#app .search input')].find((x) => x?.offsetParent && getComputedStyle(x).visibility !== 'hidden'); if (s) s.focus(); else location.hash = '#/cari'; }
 });
 
 let deferred;
@@ -276,6 +365,28 @@ if ('serviceWorker' in navigator && location.protocol === 'https:') {
   });
 }
 
-window.addEventListener('hashchange', route);
+// A soft light under the glass that follows the mouse, or the finger while it touches the screen
+const glow = $('#glow'), aim = { x: 0, y: 0 }, pos = { x: 0, y: 0 };
+let trailing = 0;
+function trail() {
+  pos.x += (aim.x - pos.x) * 0.14; pos.y += (aim.y - pos.y) * 0.14;
+  glow.style.transform = `translate3d(${pos.x}px, ${pos.y}px, 0)`;
+  trailing = Math.abs(aim.x - pos.x) + Math.abs(aim.y - pos.y) > 0.6 ? requestAnimationFrame(trail) : 0;
+}
+function shine(x, y) {
+  if (still.matches) return;
+  aim.x = x; aim.y = y;
+  if (!glow.classList.contains('on')) { pos.x = x; pos.y = y; glow.classList.add('on'); }
+  trailing ||= requestAnimationFrame(trail);
+}
+const dim = () => glow.classList.remove('on');
+addEventListener('pointermove', (e) => { if (e.pointerType !== 'touch') shine(e.clientX, e.clientY); }, { passive: true });
+document.documentElement.addEventListener('mouseleave', dim);
+// Touch events keep firing while the page scrolls, pointer events don't
+for (const type of ['touchstart', 'touchmove']) addEventListener(type, (e) => shine(e.touches[0].clientX, e.touches[0].clientY), { passive: true });
+for (const type of ['touchend', 'touchcancel']) addEventListener(type, (e) => { if (!e.touches.length) dim(); }, { passive: true });
+
+// "Start over" sends a made-up hashchange: that one begins at the top again
+window.addEventListener('hashchange', (e) => { if (!e.isTrusted) spots.delete(history.state?.spot); route(); });
 chrome();
 route();

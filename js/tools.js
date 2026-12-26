@@ -414,10 +414,12 @@ export function find(q, boost = () => 0) {
   for (const w of W) rank([w]).forEach((x, i) => seen.set(x, (seen.get(x) || 0) + 100 - Math.min(i, 90)));
   return [...seen].sort((a, b) => b[1] - a[1]).map((x) => x[0]).slice(0, 12);
 }
+const HAY = new Map();
+const hay = (x) => { let v = HAY.get(x); if (!v) { const g = groupOf(x.group); HAY.set(x, (v = [norm(x.name.id + ' ' + x.name.en), norm(`${x.kw} ${x.id}`), norm(`${x.desc.id} ${x.desc.en} ${g.name.id} ${g.name.en}`)])); } return v; };
 function rank(W, boost = () => 0) {
   if (!W.length) return [];
   return TOOLS.map((x) => {
-    const g = groupOf(x.group), name = norm(x.name.id + ' ' + x.name.en), kw = norm(`${x.kw} ${x.id}`), rest = norm(`${x.desc.id} ${x.desc.en} ${g.name.id} ${g.name.en}`);
+    const [name, kw, rest] = hay(x);
     let s = 0;
     for (const w of W) {
       const at = (h) => (new RegExp('(^|[^a-z0-9])' + w.replace('%', '\\%') + '($|[^a-z0-9])').test(h) ? 3 : new RegExp('(^|[^a-z0-9])' + w.replace('%', '\\%')).test(h) ? 2 : w.length > 2 && h.includes(w) ? 1 : 0);
