@@ -1,5 +1,5 @@
 // Offline cache. Bump VERSION whenever any file changes, otherwise returning visitors keep the old site.
-const VERSION = 'alatkita-v5';
+const VERSION = 'alatkita-v6';
 // Large engines (video, HEIC, OCR, qpdf, QR reader) are cached the first time a tool uses them.
 const FILES = [
   './',
@@ -7,7 +7,10 @@ const FILES = [
   'manifest.webmanifest',
   'css/style.css',
   'fonts/jakarta.woff2',
+  'favicon.ico',
   'icons/apple-180.png',
+  'icons/favicon-32.png',
+  'icons/favicon-96.png',
   'icons/icon-192.png',
   'icons/icon-512.png',
   'icons/icon.svg',
