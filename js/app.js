@@ -75,7 +75,7 @@ const inGroup = (g) => TOOLS.filter((x) => x.group === g);
 
 const still = matchMedia('(prefers-reduced-motion: reduce)');
 const fine = matchMedia('(hover: hover) and (pointer: fine)');
-const EASE = 'cubic-bezier(.2, .7, .2, 1)';
+const EASE = 'cubic-bezier(.2, .7, .2, 1)', GENTLE = 'cubic-bezier(.22, 1, .36, 1)';
 /** The result list on screen, so any search box can drive it with the keyboard. */
 let live = null;
 
@@ -100,22 +100,28 @@ function liveResults() {
   };
   const update = (q) => {
     const all = find(q, lift()); shown = all.slice(0, 40);
-    const move = el.isConnected && !still.matches;
+    const soft = !still.matches, move = soft && el.isConnected;
     const before = new Map(move ? [...ul.children].slice(0, 16).map((li) => [li, li.getBoundingClientRect()]) : []);
+    const height = move ? ul.offsetHeight : 0;
     const next = shown.map((x) => {
       let li = rows.get(x.id);
       if (!li) rows.set(x.id, (li = row(x)));
       li.querySelector('b').replaceChildren(...marked(t(x.name), q));
       return li;
     });
-    const fresh = move ? next.filter((li) => !li.isConnected) : [];
+    const fresh = soft ? next.slice(0, 16).filter((li) => !before.has(li)) : [];
+    ul.getAnimations().forEach((a) => a.cancel());
     ul.replaceChildren(...next);
     for (const li of next.slice(0, 16)) {
       const was = before.get(li); if (!was) continue;
       const now = li.getBoundingClientRect(), dx = was.left - now.left, dy = was.top - now.top;
-      if (dx || dy) li.animate([{ transform: `translate(${dx}px, ${dy}px)` }, { transform: 'none' }], { duration: 240, easing: EASE });
+      if (dx || dy) li.animate([{ transform: `translate(${dx}px, ${dy}px)` }, { transform: 'none' }], { duration: 420, easing: GENTLE });
     }
-    for (const li of fresh.slice(0, 16)) li.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 200, easing: 'ease-out' });
+    // New rows drift up (one after another only when the whole list is new, so no holes open between kept rows),
+    // and the panel grows or shrinks to fit instead of jumping
+    const step = before.size ? 0 : 40;
+    fresh.forEach((li, i) => li.animate([{ opacity: 0, transform: 'translateY(12px) scale(.985)' }, { opacity: 1, transform: 'none' }], { duration: 460, delay: Math.min(i, 7) * step, easing: GENTLE, fill: 'backwards' }));
+    if (height && shown.length && height !== ul.offsetHeight) ul.animate([{ height: height + 'px', overflow: 'hidden' }, { height: ul.offsetHeight + 'px', overflow: 'hidden' }], { duration: 380, easing: GENTLE });
     title.textContent = t(L.results, { n: all.length, q }); none.textContent = t(L.none, { q });
     title.hidden = ul.hidden = !shown.length; nothing.hidden = !!shown.length;
     select(0);
@@ -136,8 +142,10 @@ function searchInto(body, idle) {
   return (q) => {
     lastQ = q; body.classList.toggle('searching', !!q);
     if (!q) return body.replaceChildren(...idle());
+    const enter = !res.el.isConnected;
+    if (enter) body.replaceChildren(res.el);
     res.update(q); live = res;
-    if (!res.el.isConnected) { body.replaceChildren(res.el); if (!still.matches) res.el.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 180 }); }
+    if (enter && !still.matches) res.el.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 320, easing: 'ease-out' });
   };
 }
 
